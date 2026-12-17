@@ -5,6 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import ThemeToggle from "./ThemeToggle";
+import ScrollToTopLink from "./ScrollToTopLink";
 
 export default function Header() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -14,6 +15,7 @@ export default function Header() {
   const mobileNavRef = useRef(null);
   const mobileMenuButtonRef = useRef(null);
   const pathname = usePathname();
+  const LogoLink = pathname === "/" ? ScrollToTopLink : Link;
   const isHomePage = pathname === "/" || pathname === "/contact";
   const isScrolled = !isTop;
   const isCompact = (!isHomePage || isScrolled) && !mobileMenuOpen;
@@ -89,8 +91,8 @@ export default function Header() {
           }`}
         >
           {/* Logo */}
-          <Link
-            href="/"
+          <LogoLink
+            href={pathname === "/" ? "#top" : "/"}
             className="flex items-center gap-1 min-[390px]:gap-2 min-[924px]:gap-3 hover:opacity-90 transition-all duration-500"
           >
             <Image
@@ -117,7 +119,7 @@ export default function Header() {
               <span className={frigoClass}>FRIGO</span>
               <span className={markClass}>MARK</span>
             </span>
-          </Link>
+          </LogoLink>
 
           {/* Desktop Navigation */}
           <nav

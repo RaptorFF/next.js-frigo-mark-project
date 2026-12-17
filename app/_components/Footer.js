@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
-import { FaFacebook, FaInstagram } from "react-icons/fa";
+import { FaArrowUp, FaFacebook, FaInstagram } from "react-icons/fa";
+import ScrollToTopLink from "./ScrollToTopLink";
 
 export default function Footer() {
   const currentYear = new Date().getFullYear();
@@ -12,21 +13,26 @@ export default function Footer() {
   return (
     <footer className="bg-gray-900 text-white py-16 border-t border-gray-800">
       <div className="mx-auto px-6 sm:px-8 lg:px-10">
-        <div className="grid md:grid-cols-3 gap-12 mb-12">
+        <div className="grid md:grid-cols-3 gap-x-12 gap-y-6 mb-6">
           {/* Company Info */}
           <div>
-            <h3 className="text-xl font-bold mb-6 flex items-center gap-2 leading-tight">
-              <Image
-                src="/images/frigomark-logo.png"
-                alt="Frigomark icon"
-                width={36}
-                height={36}
-                className="h-8 w-auto object-contain shrink-0 scale-115"
-              />
-              <span className="font-extrabold tracking-tight leading-none drop-shadow-[0_1px_0_rgba(255,255,255,0.35)]">
-                <span className={frigoClass}>FRIGO</span>
-                <span className={markClass}>MARK</span>
-              </span>
+            <h3 className="text-xl font-bold mb-6 leading-tight">
+              <ScrollToTopLink
+                ariaLabel="Nazad na vrh stranice"
+                className="flex items-center gap-2"
+              >
+                <Image
+                  src="/images/frigomark-logo.png"
+                  alt="Frigomark icon"
+                  width={36}
+                  height={36}
+                  className="h-8 w-auto object-contain shrink-0 scale-115"
+                />
+                <span className="font-extrabold tracking-tight leading-none drop-shadow-[0_1px_0_rgba(255,255,255,0.35)]">
+                  <span className={frigoClass}>FRIGO</span>
+                  <span className={markClass}>MARK</span>
+                </span>
+              </ScrollToTopLink>
             </h3>
             <p className="text-gray-400 leading-relaxed">
               Vaš pouzdani HVAC servis provajder već više od 15 godina.
@@ -128,11 +134,20 @@ export default function Footer() {
               </li>
             </ul>
           </div>
+
+          <div className="flex justify-end text-gray-400 text-sm md:col-start-3">
+            <ScrollToTopLink
+              className="inline-flex items-center gap-2 hover:text-white transition"
+            >
+              Nazad na vrh
+              <FaArrowUp aria-hidden="true" />
+            </ScrollToTopLink>
+          </div>
         </div>
 
         {/* Divider */}
-        <div className="border-t border-gray-700 pt-12 mt-12">
-          <div className="flex flex-col md:flex-row justify-center items-center text-gray-400 text-sm space-y-4 md:space-y-0">
+        <div className="border-t border-gray-700 pt-12">
+          <div className="flex justify-center items-center text-gray-400 text-sm">
             <p>
               &copy; {currentYear} Frigomark HVAC Usluge. Sva prava zadržana.
             </p>

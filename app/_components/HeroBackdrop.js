@@ -1,24 +1,37 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
+import { usePathname } from "next/navigation";
 
 export default function HeroBackdrop() {
   const [isVideoReady, setIsVideoReady] = useState(false);
   const videoRef = useRef(null);
+  const pathname = usePathname();
 
   useEffect(() => {
-    const video = videoRef.current;
-    if (video) {
-      // Osiguraj da video počinje automatski
+    const resumeVideo = () => {
+      const video = videoRef.current;
+      if (!video || document.visibilityState === "hidden" || !video.paused) return;
+
       const playPromise = video.play();
       if (playPromise !== undefined) {
-        playPromise.catch(() => {
-          // Ako autoplay ne uspe, pokušaj opet
-          video.play();
+        playPromise.catch((error) => {
+          if (error.name !== "NotAllowedError") {
+            console.error("Hero video could not resume playback:", error);
+          }
         });
       }
-    }
-  }, []);
+    };
+
+    resumeVideo();
+    document.addEventListener("visibilitychange", resumeVideo);
+    window.addEventListener("pageshow", resumeVideo);
+
+    return () => {
+      document.removeEventListener("visibilitychange", resumeVideo);
+      window.removeEventListener("pageshow", resumeVideo);
+    };
+  }, [pathname]);
 
   return (
     <div
