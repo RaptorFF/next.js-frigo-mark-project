@@ -77,14 +77,14 @@ export default function Header() {
 
   return (
     <header
-      className={`fixed w-full z-50 transition-all duration-500 after:pointer-events-none after:absolute after:inset-x-0 after:bottom-0 after:h-px after:bg-transparent after:transition-opacity after:duration-500 after:content-[''] dark:after:bg-white/10
+      className={`isolate fixed w-full z-50 transition-all duration-500 before:pointer-events-none before:absolute before:inset-0 before:z-0 before:transition-opacity before:duration-700 before:ease-in-out before:content-[''] after:pointer-events-none after:absolute after:inset-x-0 after:bottom-0 after:h-px after:bg-transparent after:transition-opacity after:duration-500 after:content-[''] dark:after:bg-white/10
         ${
           shouldUseSolidHeader
-            ? "bg-linear-to-r from-blue-600/90 to-blue-800/90 text-white shadow-[0_4px_24px_rgba(15,23,42,0.08)] backdrop-blur-md after:opacity-100 dark:bg-slate-950/95 dark:bg-none dark:text-white"
-            : "bg-linear-to-b from-slate-950/60 to-transparent text-white after:opacity-0"
+            ? "before:bg-linear-to-r before:from-blue-600/90 before:to-blue-800/90 before:opacity-100 text-white shadow-[0_4px_24px_rgba(15,23,42,0.08)] backdrop-blur-md after:opacity-100 dark:before:bg-slate-950/95 dark:before:bg-none dark:text-white"
+            : "before:opacity-0 bg-linear-to-b from-slate-950/60 to-transparent text-white after:opacity-0"
         }`}
     >
-      <div className="mx-auto">
+      <div className="relative z-10 mx-auto">
         <div
           className={`flex justify-between items-center px-3 min-[390px]:px-4 min-[924px]:px-8 transition-all duration-500 ${
             isCompact ? "h-14 min-[924px]:h-15" : "h-20"
