@@ -29,9 +29,9 @@ export default function Brendovi() {
   return (
     <section className="section-container py-8 overflow-hidden w-full max-w-full">
       <div className="max-w-7xl w-full mx-auto px-4 sm:px-8 lg:px-10 text-center">
-        <h1 className="mb-10 text-3xl font-semibold text-slate-900 dark:text-white">
+        <h2 className="mb-10 text-3xl font-semibold text-slate-900 dark:text-white">
           Brendovi koje održavamo i ugrađujemo
-        </h1>
+        </h2>
         <div
           className={`relative w-full overflow-hidden marquee-fade touch-pan-y select-none ${
             isDragging ? "cursor-grabbing" : "cursor-grab"

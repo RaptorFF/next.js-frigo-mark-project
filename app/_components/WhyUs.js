@@ -58,7 +58,7 @@ export default function WhyUs() {
       ref={sectionRef}
       className="section-container scroll-mt-24 flex flex-col items-center"
     >
-      <div className="max-w-7xl mx-auto px-6 sm:px-8 lg:px-10">
+      <div className="w-full min-w-0 max-w-7xl mx-auto px-6 sm:px-8 lg:px-10">
         <div className="text-center mb-14">
           <h2 className="text-4xl md:text-5xl font-bold text-slate-900 dark:text-white mb-6 tracking-tight">
             Zašto izabrati nas
@@ -86,7 +86,6 @@ export default function WhyUs() {
               fill
               sizes="(max-width: 639px) calc(100vw - 3rem), 0px"
               className="object-cover object-left"
-              priority={true}
             />
             <div className="absolute inset-0 bg-linear-to-t from-slate-950/56 via-slate-950/24 to-slate-900/12" />
             <div
@@ -161,7 +160,6 @@ export default function WhyUs() {
               fill
               sizes="(max-width: 1024px) 90vw, 100vw"
               className="object-cover object-center"
-              priority={true}
             />
             <div className="absolute inset-0 bg-linear-to-t from-slate-950/56 via-slate-950/24 to-slate-900/12" />
           </div>
