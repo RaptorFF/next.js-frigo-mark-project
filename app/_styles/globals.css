@@ -1,3 +1,6 @@
+@import "tailwindcss";
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
 /* Make select and option font and color match input placeholder */
 select,
 select option {
@@ -27,8 +30,6 @@ select option[value=""] {
   background: linear-gradient(to right, #2563eb, #1e40af) !important;
   backdrop-filter: blur(0.5px);
 }
-@import "tailwindcss";
-
 * {
   box-sizing: border-box;
 }
@@ -64,6 +65,23 @@ body {
     sans-serif;
   line-height: 1.6;
   letter-spacing: 0.3px;
+}
+
+[data-theme="dark"] {
+  --background: #07121e;
+  --foreground: #f1f5f9;
+  --text-light: #94a3b8;
+  --border-light: #475569;
+  color-scheme: dark;
+}
+
+.theme-to-light,
+[data-theme="dark"] .theme-to-dark {
+  display: none;
+}
+
+[data-theme="dark"] .theme-to-light {
+  display: block;
 }
 
 .loading-state {
@@ -262,6 +280,46 @@ h6 {
 .btn-secondary:hover {
   background: var(--primary);
   color: white;
+}
+
+/* Page backgrounds */
+:root:not([data-theme="dark"]) body,
+:root:not([data-theme="dark"]) .home-sections,
+:root:not([data-theme="dark"]) .theme-article,
+:root:not([data-theme="dark"]) .theme-pricing,
+:root:not([data-theme="dark"]) .theme-booking,
+:root:not([data-theme="dark"]) .theme-admin {
+  background-color: #eaf3ff;
+  background-image:
+    radial-gradient(ellipse 700px 650px at 15% 12%, rgba(147, 197, 253, 0.24), transparent 75%),
+    radial-gradient(ellipse 750px 700px at 90% 44%, rgba(103, 232, 249, 0.13), transparent 75%),
+    radial-gradient(ellipse 750px 700px at 20% 78%, rgba(147, 197, 253, 0.18), transparent 75%),
+    linear-gradient(135deg, #f1f7ff, #e3efff);
+}
+
+:root:not([data-theme="dark"]) .theme-booking > section {
+  background: transparent;
+}
+
+:root:not([data-theme="dark"]) .theme-contact::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background-image:
+    radial-gradient(ellipse 700px 650px at 15% 12%, rgba(96, 165, 250, 0.12), transparent 75%);
+}
+
+[data-theme="dark"] .home-sections {
+  background-color: #07121e;
+  background-image:
+    linear-gradient(rgba(148, 199, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(148, 199, 255, 0.045) 1px, transparent 1px),
+    radial-gradient(ellipse 700px 650px at 15% 12%, rgba(37, 99, 235, 0.26), transparent 75%),
+    radial-gradient(ellipse 750px 700px at 90% 44%, rgba(6, 182, 212, 0.15), transparent 75%),
+    radial-gradient(ellipse 750px 700px at 20% 78%, rgba(37, 99, 235, 0.2), transparent 75%);
+  background-size: 96px 96px, 96px 96px, auto, auto, auto;
 }
 
 /* Section spacing */

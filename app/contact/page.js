@@ -3,7 +3,7 @@ import { BLUR_DATA_URL } from "@/app/_data/media";
 
 export default function ContactPage() {
   return (
-    <section className="relative isolate z-10 w-full overflow-hidden min-h-screen flex flex-col justify-center">
+    <section className="theme-contact relative isolate z-10 w-full overflow-hidden min-h-screen flex flex-col justify-center">
       {/* Pozadina - slika */}
       <div className="absolute inset-0 z-0">
         <Image
@@ -30,7 +30,7 @@ export default function ContactPage() {
             Pozovite nas ili pronađite našu lokaciju
           </p>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-22 mt-8 md:mt-16 md:pt-10 md:px-16">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-22 mt-8 lg:mt-16 lg:pt-10 lg:px-16">
             {/* Leva kartica - Kontakt podaci */}
             <article className="rounded-2xl border border-white/16 bg-white/75 p-6 md:p-8 shadow-2xl backdrop-blur-md transition-all duration-300">
               <h2 className="text-2xl md:text-3xl font-bold text-gray-950 mb-3 tracking-tight">
@@ -79,17 +79,15 @@ export default function ContactPage() {
             </article>
 
             {/* Desna kartica - Mapa */}
-            <article className="rounded-2xl border border-white/16 bg-white/35 overflow-hidden shadow-lg backdrop-blur-md transition-all duration-300 flex flex-col min-h-96">
-              <div className="relative w-full flex-1">
-                <iframe
-                  title="Lokacija firme"
-                  src="https://maps.google.com/maps?q=Suboti%C4%8Dka%2012%2C%20Ni%C5%A1&t=&z=15&ie=UTF8&iwloc=&output=embed"
-                  className="absolute inset-0 h-full w-full border-0"
-                  loading="lazy"
-                  referrerPolicy="no-referrer-when-downgrade"
-                  allowFullScreen
-                />
-              </div>
+            <article className="relative h-72 sm:h-80 lg:h-auto lg:min-h-96 rounded-2xl border border-white/16 bg-white/35 overflow-hidden shadow-lg backdrop-blur-md transition-all duration-300">
+              <iframe
+                title="Lokacija firme"
+                src="https://maps.google.com/maps?q=Suboti%C4%8Dka%2012%2C%20Ni%C5%A1&t=&z=15&ie=UTF8&iwloc=&output=embed"
+                className="absolute inset-0 block h-full w-full border-0"
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+                allowFullScreen
+              />
             </article>
           </div>
         </div>

@@ -4,6 +4,7 @@ import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
+import ThemeToggle from "./ThemeToggle";
 
 export default function Header() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -18,13 +19,32 @@ export default function Header() {
   const isCompact = (!isHomePage || isScrolled) && !mobileMenuOpen;
   const shouldUseSolidHeader = !isHomePage || isScrolled || mobileMenuOpen;
   const frigoClass = shouldUseSolidHeader
-    ? "bg-linear-to-b from-cyan-100 via-sky-200 to-blue-100 bg-clip-text text-transparent"
+    ? "bg-linear-to-b from-cyan-100 to-blue-100 dark:from-cyan-100 dark:to-blue-300 bg-clip-text text-transparent"
     : "bg-linear-to-b from-blue-300 via-blue-500 to-blue-700 bg-clip-text text-transparent";
   const markClass = shouldUseSolidHeader
-    ? "bg-linear-to-b from-white via-slate-100 to-slate-300 bg-clip-text text-transparent"
+    ? "bg-linear-to-b from-white via-slate-100 to-slate-300 bg-clip-text text-transparent dark:bg-none dark:text-slate-100"
     : "bg-linear-to-b from-slate-100 via-slate-300 to-slate-500 bg-clip-text text-transparent";
-  const desktopNavItemClass = `hover:text-blue-100 transition ${
+  const isServicePage = ["/installation", "/maintenance", "/servicing", "/heatingPump"].includes(pathname);
+  const navItemClass = (active) => `rounded-lg transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400 ${
+    shouldUseSolidHeader
+      ? active
+        ? "bg-white/20 text-white dark:bg-sky-400/15 dark:text-sky-200"
+        : "text-white hover:bg-white/15 dark:text-slate-200 dark:hover:bg-white/10 dark:hover:text-white"
+      : active
+        ? "bg-white/20 text-white"
+        : "text-white hover:bg-white/15"
+  } ${
     isCompact ? "px-2.5 py-1.5 xl:px-3" : "px-3 py-2 xl:px-4"
+  }`;
+  const dropdownItemClass = (active) => `block rounded-lg px-4 py-2.5 transition-colors focus-visible:outline-2 focus-visible:outline-blue-400 ${
+    active
+      ? "bg-blue-50 text-blue-800 dark:bg-sky-400/15 dark:text-sky-200"
+      : "text-slate-700 hover:bg-blue-50 hover:text-blue-700 dark:text-slate-200 dark:hover:bg-white/10 dark:hover:text-white"
+  }`;
+  const mobileItemClass = (active) => `block w-full rounded-lg px-4 py-2 text-left transition-colors focus-visible:outline-2 focus-visible:outline-blue-400 ${
+    active
+      ? "bg-white/20 text-white dark:bg-sky-400/15 dark:text-sky-200"
+      : "text-white hover:bg-white/15 dark:text-slate-200 dark:hover:bg-white/10 dark:hover:text-white"
   }`;
 
   useEffect(() => {
@@ -55,11 +75,11 @@ export default function Header() {
 
   return (
     <header
-      className={`fixed w-full text-white z-50 transition-all duration-500
+      className={`fixed w-full z-50 transition-all duration-500 after:pointer-events-none after:absolute after:inset-x-0 after:bottom-0 after:h-px after:bg-transparent after:transition-opacity after:duration-500 after:content-[''] dark:after:bg-white/10
         ${
           shouldUseSolidHeader
-            ? "bg-linear-to-r from-blue-600/90 to-blue-800/90 backdrop-blur-md border-b border-blue-200/20 shadow-lg"
-            : "bg-transparent border-b border-transparent"
+            ? "bg-linear-to-r from-blue-600/90 to-blue-800/90 text-white shadow-[0_4px_24px_rgba(15,23,42,0.08)] backdrop-blur-md after:opacity-100 dark:bg-slate-950/95 dark:bg-none dark:text-white"
+            : "bg-linear-to-b from-slate-950/60 to-transparent text-white after:opacity-0"
         }`}
     >
       <div className="mx-auto">
@@ -101,11 +121,11 @@ export default function Header() {
 
           {/* Desktop Navigation */}
           <nav
-            className={`hidden min-[924px]:flex items-center space-x-0.5 xl:space-x-1 font-medium transition-all duration-500 ${
+            className={`hidden min-[924px]:flex ml-auto items-center space-x-0.5 xl:space-x-1 font-medium transition-all duration-500 ${
               isCompact ? "text-sm xl:text-base" : "text-base xl:text-lg"
             }`}
           >
-            <Link href="/about" className={desktopNavItemClass}>
+            <Link href="/about" className={navItemClass(pathname === "/about")} aria-current={pathname === "/about" ? "page" : undefined}>
               O nama
             </Link>
             {/* Usluge with Dropdown */}
@@ -113,9 +133,19 @@ export default function Header() {
               className="relative group"
               onMouseEnter={() => setServicesDropdownOpen(true)}
               onMouseLeave={() => setServicesDropdownOpen(false)}
+              onBlur={(event) => {
+                if (!event.currentTarget.contains(event.relatedTarget)) setServicesDropdownOpen(false);
+              }}
+              onKeyDown={(event) => {
+                if (event.key === "Escape") setServicesDropdownOpen(false);
+              }}
             >
               <button
-                className={`${desktopNavItemClass} flex items-center gap-2`}
+                type="button"
+                aria-expanded={servicesDropdownOpen}
+                aria-controls="desktop-services-menu"
+                onClick={(event) => setServicesDropdownOpen((isOpen) => event.detail === 0 ? !isOpen : true)}
+                className={`${navItemClass(isServicePage)} flex items-center gap-2`}
               >
                 Usluge
                 <sub className="text-xs">▼</sub>
@@ -123,24 +153,27 @@ export default function Header() {
 
               {/* Dropdown Menu */}
               {servicesDropdownOpen && (
-                <div className="absolute left-0 mt-0 w-56 bg-white text-blue-900 rounded-lg shadow-2xl py-2 z-50 animate-in fade-in duration-200">
+                <div id="desktop-services-menu" className="absolute left-0 top-full z-50 w-64 rounded-xl border border-blue-100 bg-white p-2 text-sm shadow-xl dark:border-white/10 dark:bg-slate-900">
                   <Link
                     href="/installation"
-                    className="block px-6 py-3 hover:bg-blue-50 transition border-b border-blue-100"
+                    className={dropdownItemClass(pathname === "/installation")}
+                    aria-current={pathname === "/installation" ? "page" : undefined}
                     onClick={() => setServicesDropdownOpen(false)}
                   >
                     Instalacija klima uređaja
                   </Link>
                   <Link
                     href="/maintenance"
-                    className="block px-6 py-3 hover:bg-blue-50 transition border-b border-blue-100"
+                    className={dropdownItemClass(pathname === "/maintenance")}
+                    aria-current={pathname === "/maintenance" ? "page" : undefined}
                     onClick={() => setServicesDropdownOpen(false)}
                   >
                     Održavanje i servis
                   </Link>
                   <Link
                     href="/servicing"
-                    className="block px-6 py-3 hover:bg-blue-50 transition border-b border-blue-100"
+                    className={dropdownItemClass(pathname === "/servicing")}
+                    aria-current={pathname === "/servicing" ? "page" : undefined}
                     onClick={() => setServicesDropdownOpen(false)}
                   >
                     Popravka i servis kućnih aparata
@@ -148,7 +181,8 @@ export default function Header() {
 
                   <Link
                     href="/heatingPump"
-                    className="block px-6 py-3 hover:bg-blue-50 transition border-b border-blue-100"
+                    className={dropdownItemClass(pathname === "/heatingPump")}
+                    aria-current={pathname === "/heatingPump" ? "page" : undefined}
                     onClick={() => setServicesDropdownOpen(false)}
                   >
                     Servisiranje toplotnih pumpi
@@ -156,51 +190,60 @@ export default function Header() {
                 </div>
               )}
             </div>
-            <Link href="/pricing" className={desktopNavItemClass}>
+            <Link href="/pricing" className={navItemClass(pathname === "/pricing")} aria-current={pathname === "/pricing" ? "page" : undefined}>
               Cenovnik
             </Link>
 
-            <Link href="/contact" className={desktopNavItemClass}>
+            <Link href="/contact" className={navItemClass(pathname === "/contact")} aria-current={pathname === "/contact" ? "page" : undefined}>
               Kontakt
             </Link>
           </nav>
 
-          {/* Mobile Menu Button */}
-          <button
-            ref={mobileMenuButtonRef}
-            className="min-[924px]:hidden text-white"
-            onClick={() => {
-              setMobileMenuOpen((isOpen) => {
-                if (isOpen) setMobileServicesOpen(false);
-                return !isOpen;
-              });
-            }}
-          >
-            <svg
-              className="w-5 h-5 min-[390px]:w-6 min-[390px]:h-6"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
+          <div className="flex items-center gap-2 min-[924px]:ml-2">
+            <ThemeToggle onSolidHeader={shouldUseSolidHeader} />
+            {/* Mobile Menu Button */}
+            <button
+              ref={mobileMenuButtonRef}
+              type="button"
+              aria-label={mobileMenuOpen ? "Zatvori meni" : "Otvori meni"}
+              aria-expanded={mobileMenuOpen}
+              aria-controls="mobile-navigation"
+              className="min-[924px]:hidden rounded-lg p-1 transition-colors hover:bg-blue-500/10 focus-visible:outline-2 focus-visible:outline-blue-400"
+              onClick={() => {
+                setMobileMenuOpen((isOpen) => {
+                  if (isOpen) setMobileServicesOpen(false);
+                  return !isOpen;
+                });
+              }}
             >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M4 6h16M4 12h16M4 18h16"
-              />
-            </svg>
-          </button>
+              <svg
+                className="w-5 h-5 min-[390px]:w-6 min-[390px]:h-6"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M4 6h16M4 12h16M4 18h16"
+                />
+              </svg>
+            </button>
+          </div>
         </div>
 
         {/* Mobile Navigation */}
         {mobileMenuOpen && (
           <nav
+            id="mobile-navigation"
             ref={mobileNavRef}
-            className="min-[924px]:hidden pb-6 space-y-4 border-t border-blue-700 pt-4 px-3 min-[390px]:px-4 text-lg font-medium bg-linear-to-r from-blue-600 to-blue-800"
+            className="min-[924px]:hidden space-y-1 border-t border-blue-100 px-3 pb-5 pt-3 text-lg font-medium dark:border-white/10 min-[390px]:px-4"
           >
             <Link
               href="/about"
-              className="block px-4 py-2 hover:text-blue-100 transition"
+              className={mobileItemClass(pathname === "/about")}
+              aria-current={pathname === "/about" ? "page" : undefined}
               onClick={() => {
                 setMobileMenuOpen(false);
               }}
@@ -210,17 +253,21 @@ export default function Header() {
             {/* Usluge with dropdown */}
             <div>
               <button
-                className="flex items-center gap-2 w-full px-4 py-2 hover:text-blue-100 transition"
+                type="button"
+                aria-expanded={mobileServicesOpen}
+                aria-controls="mobile-services-menu"
+                className={`${mobileItemClass(isServicePage)} flex items-center gap-2`}
                 onClick={() => setMobileServicesOpen(!mobileServicesOpen)}
               >
                 Usluge
                 <sub className="text-xs">{mobileServicesOpen ? "▲" : "▼"}</sub>
               </button>
               {mobileServicesOpen && (
-                <div className="pl-4 min-[390px]:pl-6 mt-1 space-y-1 border-l border-blue-400 ml-2 min-[390px]:ml-4 max-w-88">
+                <div id="mobile-services-menu" className="ml-4 mt-1 max-w-88 space-y-1 border-l border-blue-200 pl-4 dark:border-sky-400/30">
                   <Link
                     href="/installation"
-                    className="block px-3 min-[390px]:px-4 py-2 hover:text-blue-100 transition text-base leading-snug wrap-break-word"
+                    className={`${mobileItemClass(pathname === "/installation")} text-base leading-snug wrap-break-word`}
+                    aria-current={pathname === "/installation" ? "page" : undefined}
                     onClick={() => {
                       setMobileMenuOpen(false);
                       setMobileServicesOpen(false);
@@ -230,7 +277,8 @@ export default function Header() {
                   </Link>
                   <Link
                     href="/maintenance"
-                    className="block px-3 min-[390px]:px-4 py-2 hover:text-blue-100 transition text-base leading-snug wrap-break-word"
+                    className={`${mobileItemClass(pathname === "/maintenance")} text-base leading-snug wrap-break-word`}
+                    aria-current={pathname === "/maintenance" ? "page" : undefined}
                     onClick={() => {
                       setMobileMenuOpen(false);
                       setMobileServicesOpen(false);
@@ -240,7 +288,8 @@ export default function Header() {
                   </Link>
                   <Link
                     href="/servicing"
-                    className="block px-3 min-[390px]:px-4 py-2 hover:text-blue-100 transition text-base leading-snug wrap-break-word"
+                    className={`${mobileItemClass(pathname === "/servicing")} text-base leading-snug wrap-break-word`}
+                    aria-current={pathname === "/servicing" ? "page" : undefined}
                     onClick={() => {
                       setMobileMenuOpen(false);
                       setMobileServicesOpen(false);
@@ -250,7 +299,8 @@ export default function Header() {
                   </Link>
                   <Link
                     href="/servicing"
-                    className="block px-3 min-[390px]:px-4 py-2 hover:text-blue-100 transition text-base leading-snug wrap-break-word"
+                    className={`${mobileItemClass(pathname === "/servicing")} text-base leading-snug wrap-break-word`}
+                    aria-current={pathname === "/servicing" ? "page" : undefined}
                     onClick={() => {
                       setMobileMenuOpen(false);
                       setMobileServicesOpen(false);
@@ -260,7 +310,8 @@ export default function Header() {
                   </Link>
                   <Link
                     href="/heatingPump"
-                    className="block px-3 min-[390px]:px-4 py-2 hover:text-blue-100 transition text-base leading-snug wrap-break-word"
+                    className={`${mobileItemClass(pathname === "/heatingPump")} text-base leading-snug wrap-break-word`}
+                    aria-current={pathname === "/heatingPump" ? "page" : undefined}
                     onClick={() => {
                       setMobileMenuOpen(false);
                       setMobileServicesOpen(false);
@@ -273,7 +324,8 @@ export default function Header() {
             </div>
             <Link
               href="/pricing"
-              className="block px-4 py-2 hover:text-blue-100 transition"
+              className={mobileItemClass(pathname === "/pricing")}
+              aria-current={pathname === "/pricing" ? "page" : undefined}
               onClick={() => {
                 setMobileMenuOpen(false);
               }}
@@ -283,7 +335,8 @@ export default function Header() {
 
             <Link
               href="/contact"
-              className="block px-4 py-2 hover:text-blue-100 transition"
+              className={mobileItemClass(pathname === "/contact")}
+              aria-current={pathname === "/contact" ? "page" : undefined}
               onClick={() => {
                 setMobileMenuOpen(false);
               }}

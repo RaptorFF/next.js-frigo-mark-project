@@ -20,20 +20,20 @@ export default async function AdminPage() {
   }));
 
   return (
-    <main className="min-h-screen bg-gray-100 pt-24 pb-16 px-4 sm:px-6 lg:px-8">
+    <main className="theme-admin min-h-screen bg-gray-100 dark:bg-slate-950 pt-24 pb-16 px-4 sm:px-6 lg:px-8">
       <div className="max-w-7xl mx-auto space-y-6">
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-3xl font-bold text-gray-900">
+            <h1 className="text-3xl font-bold text-gray-900 dark:text-white">
               Pregled Rezervacija
             </h1>
-            <p className="text-gray-500 mt-1">
+            <p className="text-gray-500 dark:text-slate-300 mt-1">
               Zakazane intervencije — FrigoMark
             </p>
           </div>
           <a
             href="/serviceBooking"
-            className="text-sm text-blue-600 hover:underline"
+            className="text-sm text-blue-600 dark:text-sky-300 hover:underline"
           >
             + Nova rezervacija
           </a>

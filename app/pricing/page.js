@@ -201,7 +201,7 @@ const categories = [
 export default function PricingPage() {
   return (
     <main
-      className="bg-blue-50 min-h-screen"
+      className="theme-pricing bg-blue-50 min-h-screen"
       style={{ paddingTop: "var(--header-height)" }}
     >
       {/* Pricing tables */}
@@ -285,7 +285,7 @@ export default function PricingPage() {
             </Link>
             <Link
               href="/serviceBooking"
-              className="border-2 border-blue-600 text-blue-600 px-8 py-3 rounded-lg font-bold hover:bg-blue-50 transition text-center"
+              className="border-2 border-blue-600 text-blue-600 px-8 py-3 rounded-lg font-bold hover:bg-blue-50 dark:hover:bg-slate-800 transition text-center"
             >
               Zakažite termin
             </Link>

@@ -44,14 +44,14 @@ export default function Services() {
     <section
       id="services"
       ref={sectionRef}
-      className="section-container scroll-mt-24 bg-blue-100 flex flex-col items-center"
+      className="section-container scroll-mt-24 flex flex-col items-center"
     >
       <div className="max-w-7xl mx-auto px-6 sm:px-8 lg:px-10">
         <div className="text-center mb-20">
-          <h2 className="text-4xl md:text-5xl font-bold text-gray-900 mb-6 tracking-tight">
+          <h2 className="text-4xl md:text-5xl font-bold text-slate-900 dark:text-white mb-6 tracking-tight">
             Naše usluge
           </h2>
-          <p className="text-lg text-gray-600 mx-auto leading-relaxed text-center py-4">
+          <p className="text-lg text-slate-600 dark:text-slate-300 mx-auto leading-relaxed text-center py-4">
             Sveobuhvatna HVAC rešenja prilagođena vašim potrebama
           </p>
         </div>
@@ -60,7 +60,7 @@ export default function Services() {
           {services.map((service, idx) => (
             <div
               key={service.id}
-              className={`bg-white rounded-xl overflow-hidden shadow-md border border-gray-100 min-h-130 flex flex-col transform transition-all duration-1000 ease-out hover:-translate-y-2 hover:shadow-xl ${
+              className={`bg-white dark:bg-slate-900/95 rounded-xl overflow-hidden shadow-xl border border-blue-100 dark:border-blue-200/15 min-h-130 flex flex-col transform transition-all duration-1000 ease-out hover:-translate-y-2 hover:shadow-blue-950/50 ${
                 isVisible
                   ? "translate-y-0 opacity-100"
                   : "translate-y-8 opacity-0"
@@ -89,19 +89,19 @@ export default function Services() {
                 </div>
               </div>
               <div className="p-8 md:p-10 md:pt-8 basis-[60%] flex flex-col">
-                <h3 className="text-2xl font-bold text-gray-900 mb-4 leading-tight">
+                <h3 className="text-2xl font-bold text-slate-900 dark:text-white mb-4 leading-tight">
                   {service.title}
                 </h3>
-                <p className="text-gray-600 mb-6 leading-relaxed">
+                <p className="text-slate-600 dark:text-slate-300 mb-6 leading-relaxed">
                   {service.description}
                 </p>
                 <ul className="space-y-3 mb-8">
                   {service.features.map((feature, idx) => (
                     <li
                       key={idx}
-                      className="flex items-center text-gray-700 text-sm"
+                      className="flex items-center text-slate-700 dark:text-slate-300 text-sm"
                     >
-                      <span className="text-blue-600 mr-3 font-bold">✓</span>
+                      <span className="text-blue-600 dark:text-sky-300 mr-3 font-bold">✓</span>
                       {feature}
                     </li>
                   ))}

@@ -9,11 +9,13 @@ export default function Home() {
   return (
     <>
       <Hero />
-      <Services />
-      <ProductOffer />
-      <Brands />
-      <WhyUs />
-      <Testimonials />
+      <div className="home-sections">
+        <Services />
+        <ProductOffer />
+        <Brands />
+        <WhyUs />
+        <Testimonials />
+      </div>
     </>
   );
 }

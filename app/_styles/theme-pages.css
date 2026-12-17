@@ -1,0 +1,96 @@
+[data-theme="dark"] .theme-article,
+[data-theme="dark"] .theme-pricing,
+[data-theme="dark"] .theme-booking,
+[data-theme="dark"] .theme-booking > section {
+  background: #0b1929;
+}
+
+[data-theme="dark"] .theme-article h1,
+[data-theme="dark"] .theme-pricing h1 {
+  color: #f8fafc;
+}
+
+[data-theme="dark"] .theme-article p,
+[data-theme="dark"] .theme-pricing > section > div > p,
+[data-theme="dark"] .theme-booking h2,
+[data-theme="dark"] .theme-booking label {
+  color: #e2e8f0;
+}
+
+[data-theme="dark"] .theme-article a {
+  color: #7dd3fc;
+}
+
+[data-theme="dark"] .theme-article a:hover {
+  color: #bae6fd;
+}
+
+[data-theme="dark"] .theme-pricing .bg-white,
+[data-theme="dark"] .theme-pricing .bg-blue-50\/40,
+[data-theme="dark"] .theme-booking form {
+  background: #17283e;
+  border-color: #334155;
+}
+
+[data-theme="dark"] .theme-pricing .text-gray-900,
+[data-theme="dark"] .theme-pricing .text-gray-700,
+[data-theme="dark"] .theme-pricing .text-gray-600,
+[data-theme="dark"] .theme-pricing .text-gray-500,
+[data-theme="dark"] .theme-booking > section > div > div > p {
+  color: #cbd5e1;
+}
+
+[data-theme="dark"] .theme-pricing .text-blue-700,
+[data-theme="dark"] .theme-pricing .text-blue-600 {
+  color: #7dd3fc;
+}
+
+[data-theme="dark"] .theme-pricing tr {
+  border-color: #334155;
+}
+
+[data-theme="dark"] .theme-booking input,
+[data-theme="dark"] .theme-booking select,
+[data-theme="dark"] .theme-booking textarea {
+  background: #0f172a;
+  border-color: #475569;
+  color: #f1f5f9;
+}
+
+[data-theme="dark"] .theme-admin .text-gray-900,
+[data-theme="dark"] .theme-admin .text-gray-700,
+[data-theme="dark"] .theme-admin .text-gray-600,
+[data-theme="dark"] .theme-admin .text-gray-500,
+[data-theme="dark"] .theme-admin .text-gray-400 {
+  color: #cbd5e1;
+}
+
+[data-theme="dark"] .theme-admin thead,
+[data-theme="dark"] .theme-admin tr:hover {
+  background-color: #1e293b;
+}
+
+[data-theme="dark"] .theme-admin .rbc-off-range-bg {
+  background-color: #1e293b;
+}
+
+[data-theme="dark"] .theme-admin .rbc-today {
+  background-color: #1e3a5f;
+}
+
+[data-theme="dark"] .theme-admin .rbc-toolbar button {
+  color: #e2e8f0;
+  border-color: #64748b;
+}
+
+[data-theme="dark"] .theme-admin .rbc-toolbar button:hover,
+[data-theme="dark"] .theme-admin .rbc-toolbar button:active,
+[data-theme="dark"] .theme-admin .rbc-toolbar button.rbc-active {
+  background-color: #334155;
+  color: #fff;
+}
+
+[data-theme="dark"] .theme-admin .rbc-overlay {
+  background: #1e293b;
+  border-color: #475569;
+}

@@ -4,7 +4,7 @@ import { BLUR_DATA_URL } from "@/app/_data/media";
 
 export default function ServicingPage() {
   return (
-    <section className="mx-auto pt-32 pb-20 px-6 lg:px-8 bg-blue-50">
+    <section className="theme-article mx-auto pt-32 pb-20 px-6 lg:px-8 bg-blue-50">
       <div className="space-y-12">
         <div>
           <h1 className="text-4xl md:text-5xl font-bold text-blue-900 mb-8 tracking-tight text-left">

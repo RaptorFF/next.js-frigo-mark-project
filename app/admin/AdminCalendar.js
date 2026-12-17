@@ -116,7 +116,7 @@ export default function AdminCalendar({ reservations: initial }) {
       </div>
 
       {/* Kalendar */}
-      <div className="bg-white rounded-xl shadow border border-gray-200 p-4">
+      <div className="bg-white text-gray-900 dark:bg-slate-900 dark:text-slate-100 rounded-xl shadow border border-gray-200 dark:border-slate-700 p-4">
         <Calendar
           localizer={localizer}
           events={events}
@@ -146,7 +146,7 @@ export default function AdminCalendar({ reservations: initial }) {
       {/* Modal detalji */}
       {selected && (
         <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-2xl shadow-2xl max-w-lg w-full p-8 space-y-4">
+          <div className="bg-white text-gray-900 dark:bg-slate-900 dark:text-slate-100 rounded-2xl shadow-2xl max-w-lg w-full p-8 space-y-4">
             <div className="flex items-start justify-between">
               <h2 className="text-xl font-bold text-gray-900">
                 Detalji rezervacije #{selected.id}
@@ -236,7 +236,7 @@ export default function AdminCalendar({ reservations: initial }) {
       )}
 
       {/* Tabela svih rezervacija */}
-      <div className="bg-white rounded-xl shadow border border-gray-200 overflow-hidden">
+      <div className="bg-white text-gray-900 dark:bg-slate-900 dark:text-slate-100 rounded-xl shadow border border-gray-200 dark:border-slate-700 overflow-hidden">
         <div className="px-6 py-4 border-b border-gray-200">
           <h2 className="text-lg font-bold text-gray-900">
             Sve rezervacije ({reservations.length})

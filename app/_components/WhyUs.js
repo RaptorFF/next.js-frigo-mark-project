@@ -56,14 +56,14 @@ export default function WhyUs() {
     <section
       id="why-us"
       ref={sectionRef}
-      className="section-container scroll-mt-24 bg-blue-100 flex flex-col items-center"
+      className="section-container scroll-mt-24 flex flex-col items-center"
     >
       <div className="max-w-7xl mx-auto px-6 sm:px-8 lg:px-10">
         <div className="text-center mb-14">
-          <h2 className="text-4xl md:text-5xl font-bold text-gray-900 mb-6 tracking-tight">
+          <h2 className="text-4xl md:text-5xl font-bold text-slate-900 dark:text-white mb-6 tracking-tight">
             Zašto izabrati nas
           </h2>
-          <p className="text-lg text-gray-600 mx-auto leading-relaxed py-2 max-w-3xl">
+          <p className="text-lg text-slate-600 dark:text-slate-300 mx-auto leading-relaxed py-2 max-w-3xl">
             Kombinujemo brzinu, znanje i pouzdanost kako biste dobili uslugu bez
             stresa i bez neizvesnosti.
           </p>
