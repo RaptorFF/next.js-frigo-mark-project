@@ -52,7 +52,7 @@ export default function ContactPage() {
                 </p>
                 <p>
                   <span className="font-bold">Adresa:</span> Subotička 12, Niš,
-                  Србија
+                  Srbija
                 </p>
                 <p>
                   <span className="font-bold">Email:</span>{" "}
