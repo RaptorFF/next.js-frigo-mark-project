@@ -24,6 +24,13 @@ const SERVICE_LABELS = {
   emergency: "Hitna usluga",
 };
 
+function formatBookingDate(value) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value ?? "");
+  if (!match) return value;
+
+  return `${match[3]}.${match[2]}.${match[1]}.`;
+}
+
 function normalizePayload(data) {
   return {
     ...data,
@@ -247,12 +254,14 @@ export default function ServiceBooking() {
           <div
             role="status"
             aria-live="polite"
-            className="toast-enter rounded-lg border border-green-400 bg-green-100 text-green-900 shadow-xl p-4"
+            className="booking-success-toast toast-enter rounded-lg border border-green-400 bg-green-100 text-green-950 shadow-xl p-4"
           >
             <div className="flex items-start justify-between gap-4">
               <div>
-                <p className="font-semibold">Rezervacija je uspešno poslata.</p>
-                <p className="mt-1 text-sm">
+                <p className="text-lg font-bold leading-snug">
+                  Rezervacija je uspešno poslata.
+                </p>
+                <p className="mt-1 text-base leading-relaxed">
                   Uskoro ćemo vas kontaktirati putem emaila ili telefona koji
                   ste uneli.
                 </p>
@@ -263,26 +272,34 @@ export default function ServiceBooking() {
                   setBooked(false);
                   setBookingSummary(null);
                 }}
-                className="text-green-900/80 hover:text-green-900 font-semibold"
+                className="text-green-950 hover:text-green-800 font-semibold"
                 aria-label="Zatvori obaveštenje"
               >
                 ✕
               </button>
             </div>
-            <p className="mt-2 text-sm">
-              Usluga:{" "}
+            <p className="mt-2 text-base leading-relaxed">
+              <span className="font-semibold">Usluga:</span>{" "}
               <span className="font-medium">{bookingSummary.serviceType}</span>
             </p>
-            <p className="text-sm">
-              Termin: <span className="font-medium">{bookingSummary.date}</span>{" "}
-              u <span className="font-medium">{bookingSummary.time}</span>
+            <p className="text-base leading-relaxed">
+              <span className="font-semibold">Termin:</span>{" "}
+              <span className="font-medium">
+                {formatBookingDate(bookingSummary.date)}
+              </span>{" "}
+              u{" "}
+              <span className="font-medium">{bookingSummary.time}</span>
             </p>
             {bookingSummary.id && (
-              <p className="text-sm">Broj rezervacije: #{bookingSummary.id}</p>
+              <p className="text-base leading-relaxed">
+                <span className="font-semibold">Broj rezervacije:</span>{" "}
+                #{bookingSummary.id}
+              </p>
             )}
-            <p className="mt-2 text-sm">
+            <p className="mt-2 text-base leading-relaxed">
               Ako ne dobijete odgovor u roku od 24h, pozovite nas na
-              064/286-9648.
+              {" "}
+              <span className="font-semibold">064/286-9648</span>.
             </p>
           </div>
         </div>
