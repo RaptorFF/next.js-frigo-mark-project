@@ -227,7 +227,7 @@ export default function AdminCalendar({ reservations: initial }) {
         <button
           type="button"
           onClick={() => setAddingReservation(true)}
-          className="cursor-pointer rounded-lg bg-blue-600 px-5 py-3 font-bold text-white shadow-sm transition hover:bg-blue-700"
+          className="w-full cursor-pointer rounded-lg bg-blue-600 px-5 py-3 font-bold text-white shadow-sm transition hover:bg-blue-700 sm:w-auto"
         >
           + Unesi telefonsku rezervaciju
         </button>
@@ -250,9 +250,12 @@ export default function AdminCalendar({ reservations: initial }) {
         />
         Prikaži otkazane rezervacije
       </label>
-      <div className="bg-white text-gray-900 dark:bg-slate-900 dark:text-slate-100 rounded-xl shadow border border-gray-200 dark:border-slate-700 p-4">
+      <div className="min-w-0 rounded-xl border border-gray-200 bg-white p-2 text-gray-900 shadow dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 sm:p-4">
+        <p className="mb-2 text-xs text-gray-500 dark:text-slate-400 sm:hidden">
+          Za pregled celog kalendara prevucite levo ili desno.
+        </p>
         <Calendar
-          className={view === "month" ? "admin-calendar--month" : ""}
+          className={`admin-calendar--${view}`}
           localizer={localizer}
           events={events}
           startAccessor="start"
@@ -380,9 +383,9 @@ export default function AdminCalendar({ reservations: initial }) {
       {/* Modal detalji */}
       {selected && (
         <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-4">
-          <div className="bg-white text-gray-900 dark:bg-slate-900 dark:text-slate-100 rounded-2xl shadow-2xl max-w-lg w-full p-8 space-y-4">
-            <div className="flex items-start justify-between">
-              <h2 className="text-xl font-bold text-gray-900">
+          <div role="dialog" aria-modal="true" aria-labelledby="reservation-details-title" className="max-h-[calc(100dvh-2rem)] w-full max-w-lg space-y-4 overflow-y-auto rounded-2xl bg-white p-5 text-gray-900 shadow-2xl dark:bg-slate-900 dark:text-slate-100 sm:p-8">
+            <div className="flex items-start justify-between gap-3">
+              <h2 id="reservation-details-title" className="min-w-0 break-words text-xl font-bold text-gray-900">
                 Detalji rezervacije #{selected.id}
               </h2>
               <div className="flex items-center gap-3">
@@ -405,7 +408,7 @@ export default function AdminCalendar({ reservations: initial }) {
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-3 text-sm">
+            <div className="grid grid-cols-2 gap-3 break-words text-sm [overflow-wrap:anywhere]">
               <div>
                 <p className="text-gray-500 font-medium">Usluga</p>
                 <p className="font-semibold">
@@ -517,13 +520,16 @@ export default function AdminCalendar({ reservations: initial }) {
 
       {/* Tabela svih rezervacija */}
       <div className="bg-white text-gray-900 dark:bg-slate-900 dark:text-slate-100 rounded-xl shadow border border-gray-200 dark:border-slate-700 overflow-hidden">
-        <div className="px-6 py-4 border-b border-gray-200">
+        <div className="border-b border-gray-200 px-4 py-4 sm:px-6">
           <h2 className="text-lg font-bold text-gray-900">
             Rezervacije ({visibleReservations.length})
           </h2>
+          <p className="mt-1 text-xs text-gray-500 dark:text-slate-400 sm:hidden">
+            Prevucite tabelu levo ili desno za sve podatke.
+          </p>
         </div>
         <div className="overflow-x-auto">
-          <table className="w-full text-sm">
+          <table className="w-full min-w-[700px] text-sm">
             <thead className="bg-gray-50 text-gray-600 uppercase text-xs">
               <tr>
                 <th className="px-4 py-3 text-left">#</th>

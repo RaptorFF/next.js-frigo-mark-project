@@ -205,7 +205,7 @@ export default function AdminPhoneReservationForm({
     >
       <form
         onSubmit={handleSubmit}
-        className="admin-phone-reservation-form my-auto max-h-[calc(100vh-2rem)] w-full max-w-2xl space-y-5 overflow-y-auto rounded-2xl border border-gray-200 bg-white p-6 text-gray-900 shadow-2xl dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 sm:p-8"
+        className="admin-phone-reservation-form my-auto max-h-[calc(100dvh-2rem)] w-full max-w-2xl space-y-5 overflow-y-auto rounded-2xl border border-gray-200 bg-white p-4 text-gray-900 shadow-2xl dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 sm:p-8"
       >
         <div className="flex items-start justify-between gap-4">
           <div>
@@ -374,7 +374,7 @@ export default function AdminPhoneReservationForm({
           </p>
         )}
 
-        <div className="flex justify-end gap-3">
+        <div className="flex flex-col-reverse justify-end gap-3 sm:flex-row">
           <button
             type="button"
             onClick={onClose}

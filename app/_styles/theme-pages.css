@@ -95,6 +95,35 @@
   cursor: pointer;
 }
 
+@media (max-width: 639px) {
+  .theme-admin .rbc-toolbar {
+    gap: 0.5rem;
+  }
+
+  .theme-admin .rbc-toolbar .rbc-toolbar-label {
+    flex-basis: 100%;
+    order: -1;
+  }
+
+  .theme-admin .rbc-toolbar button {
+    padding: 0.5rem 0.65rem;
+  }
+
+  .theme-admin .rbc-month-view,
+  .theme-admin .admin-calendar--week .rbc-time-view {
+    overflow-x: auto;
+  }
+
+  .theme-admin .rbc-month-view > *,
+  .theme-admin .admin-calendar--week .rbc-time-view > * {
+    min-width: 620px;
+  }
+
+  .theme-admin .rbc-agenda-view table.rbc-agenda-table {
+    min-width: 500px;
+  }
+}
+
 [data-theme="dark"] .theme-admin .rbc-toolbar button {
   color: #e2e8f0;
   border-color: #64748b;

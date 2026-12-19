@@ -15,16 +15,16 @@ export default async function AdminPage() {
   return (
     <main className="theme-admin min-h-screen bg-gray-100 dark:bg-slate-950 pt-24 pb-16 px-4 sm:px-6 lg:px-8">
       <div className="max-w-7xl mx-auto space-y-6">
-        <div className="flex items-center justify-between">
-          <div>
-            <h1 className="text-3xl font-bold text-gray-900 dark:text-white">
+        <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
+          <div className="min-w-0">
+            <h1 className="text-2xl font-bold text-gray-900 dark:text-white sm:text-3xl">
               Pregled Rezervacija
             </h1>
             <p className="text-gray-500 dark:text-slate-300 mt-1">
               Zakazane intervencije — FrigoMark
             </p>
           </div>
-          <div className="flex items-center gap-5">
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
             <a
               href="/admin/pricing"
               className="text-sm text-blue-600 dark:text-sky-300 hover:underline"

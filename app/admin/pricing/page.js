@@ -26,20 +26,20 @@ export default async function AdminPricingPage() {
   }
 
   return (
-    <main className="min-h-screen bg-gray-100 px-4 pb-16 pt-24 sm:px-6 lg:px-8">
+    <main className="theme-admin min-h-screen bg-gray-100 px-4 pb-16 pt-24 dark:bg-slate-950 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-6xl space-y-8">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h1 className="text-3xl font-bold text-gray-900">
+            <h1 className="text-2xl font-bold text-gray-900 dark:text-white sm:text-3xl">
               Uređivanje cenovnika
             </h1>
-            <p className="mt-2 text-gray-600">
+            <p className="mt-2 text-gray-600 dark:text-slate-300">
               Promene se odmah prikazuju na javnoj stranici cenovnika.
             </p>
           </div>
           <Link
             href="/admin"
-            className="font-semibold text-blue-700 hover:underline"
+            className="font-semibold text-blue-700 hover:underline dark:text-sky-300"
           >
             Nazad na rezervacije
           </Link>

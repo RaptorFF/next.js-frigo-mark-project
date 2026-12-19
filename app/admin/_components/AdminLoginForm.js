@@ -57,12 +57,12 @@ export default function AdminLoginForm() {
   return (
     <form
       onSubmit={handleSubmit}
-      className="w-full max-w-md space-y-5 rounded-xl border border-gray-200 bg-white p-8 shadow-lg"
+      className="w-full max-w-md space-y-5 rounded-xl border border-gray-200 bg-white p-6 shadow-lg dark:border-slate-700 dark:bg-slate-900 sm:p-8"
     >
       <div>
         <label
           htmlFor="admin-email"
-          className="mb-2 block font-semibold text-gray-700"
+          className="mb-2 block font-semibold text-gray-700 dark:text-slate-200"
         >
           Email
         </label>
@@ -73,13 +73,13 @@ export default function AdminLoginForm() {
           value={email}
           onChange={(event) => setEmail(event.target.value)}
           required
-          className="w-full rounded-lg border border-gray-300 px-4 py-3 focus:border-blue-600 focus:outline-none"
+          className="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-gray-900 focus:border-blue-600 focus:outline-none dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100"
         />
       </div>
       <div>
         <label
           htmlFor="admin-password"
-          className="mb-2 block font-semibold text-gray-700"
+          className="mb-2 block font-semibold text-gray-700 dark:text-slate-200"
         >
           Lozinka
         </label>
@@ -90,11 +90,11 @@ export default function AdminLoginForm() {
           value={password}
           onChange={(event) => setPassword(event.target.value)}
           required
-          className="w-full rounded-lg border border-gray-300 px-4 py-3 focus:border-blue-600 focus:outline-none"
+          className="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-gray-900 focus:border-blue-600 focus:outline-none dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100"
         />
       </div>
       {error && (
-        <p role="alert" className="text-sm font-medium text-red-700">
+        <p role="alert" className="text-sm font-medium text-red-700 dark:text-red-400">
           {error}
         </p>
       )}
