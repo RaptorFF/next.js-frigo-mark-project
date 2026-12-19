@@ -198,14 +198,14 @@ export default function AdminPhoneReservationForm({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/50 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/50 p-2 sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="phone-booking-title"
     >
       <form
         onSubmit={handleSubmit}
-        className="admin-phone-reservation-form my-auto max-h-[calc(100dvh-2rem)] w-full max-w-2xl space-y-5 overflow-y-auto rounded-2xl border border-gray-200 bg-white p-4 text-gray-900 shadow-2xl dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 sm:p-8"
+        className="admin-phone-reservation-form my-auto max-h-[calc(100dvh-1rem)] w-full max-w-2xl space-y-5 overflow-y-auto rounded-xl border border-gray-200 bg-white p-4 text-gray-900 shadow-2xl dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 sm:rounded-2xl sm:p-8"
       >
         <div className="flex items-start justify-between gap-4">
           <div>
@@ -231,8 +231,8 @@ export default function AdminPhoneReservationForm({
           </button>
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-2">
-          <label className="space-y-2 text-sm font-semibold text-gray-700 dark:text-slate-200">
+        <div className="grid gap-4 md:grid-cols-2">
+          <label className="flex flex-col gap-3 text-sm font-semibold text-gray-700 dark:text-slate-200">
             Usluga *
             <select
               name="serviceType"
@@ -249,7 +249,7 @@ export default function AdminPhoneReservationForm({
               ))}
             </select>
           </label>
-          <label className="space-y-2 text-sm font-semibold text-gray-700 dark:text-slate-200">
+          <label className="flex flex-col gap-3 text-sm font-semibold text-gray-700 dark:text-slate-200">
             Datum *
             <input
               type="date"
@@ -262,7 +262,7 @@ export default function AdminPhoneReservationForm({
               className="w-full rounded-lg border border-gray-300 px-4 py-3 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100"
             />
           </label>
-          <label className="space-y-2 text-sm font-semibold text-gray-700 dark:text-slate-200">
+          <label className="flex flex-col gap-3 text-sm font-semibold text-gray-700 dark:text-slate-200">
             Slobodan termin *
             <select
               name="time"
@@ -307,7 +307,7 @@ export default function AdminPhoneReservationForm({
               </span>
             )}
           </label>
-          <label className="space-y-2 text-sm font-semibold text-gray-700 dark:text-slate-200">
+          <label className="flex flex-col gap-3 text-sm font-semibold text-gray-700 dark:text-slate-200">
             Ime i prezime *
             <input
               name="name"
@@ -319,7 +319,7 @@ export default function AdminPhoneReservationForm({
               className="w-full rounded-lg border border-gray-300 px-4 py-3 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100"
             />
           </label>
-          <label className="space-y-2 text-sm font-semibold text-gray-700 dark:text-slate-200">
+          <label className="flex flex-col gap-3 text-sm font-semibold text-gray-700 dark:text-slate-200">
             Telefon *
             <input
               type="tel"
@@ -332,7 +332,7 @@ export default function AdminPhoneReservationForm({
               className="w-full rounded-lg border border-gray-300 px-4 py-3 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100"
             />
           </label>
-          <label className="space-y-2 text-sm font-semibold text-gray-700">
+          <label className="flex flex-col gap-3 text-sm font-semibold text-gray-700">
             Email (opciono)
             <input
               type="email"
@@ -343,7 +343,7 @@ export default function AdminPhoneReservationForm({
               className="w-full rounded-lg border border-gray-300 px-4 py-3"
             />
           </label>
-          <label className="space-y-2 text-sm font-semibold text-gray-700 dark:text-slate-200 sm:col-span-2">
+          <label className="flex flex-col gap-3 text-sm font-semibold text-gray-700 dark:text-slate-200 sm:col-span-2">
             Adresa usluge *
             <input
               name="address"
@@ -355,7 +355,7 @@ export default function AdminPhoneReservationForm({
               className="w-full rounded-lg border border-gray-300 px-4 py-3 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100"
             />
           </label>
-          <label className="space-y-2 text-sm font-semibold text-gray-700 dark:text-slate-200 sm:col-span-2">
+          <label className="flex flex-col gap-3 text-sm font-semibold text-gray-700 dark:text-slate-200 sm:col-span-2">
             Napomene
             <textarea
               name="notes"
