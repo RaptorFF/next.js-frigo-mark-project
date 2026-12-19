@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect } from "react";
 import { Calendar, dateFnsLocalizer } from "react-big-calendar";
 import { format, parse, startOfWeek, getDay, isSameDay } from "date-fns";
 import { enUS } from "date-fns/locale/en-US";
@@ -56,6 +56,9 @@ const STATUS_COLORS = {
   cancelled: "bg-red-100 text-red-800 border-red-300",
 };
 
+const DESKTOP_CALENDAR_VIEWS = ["month", "week", "day", "agenda"];
+const MOBILE_CALENDAR_VIEWS = ["agenda", "day"];
+
 function eventStyleGetter(event) {
   const color = SERVICE_COLORS[event.resource.service_type] ?? "#6b7280";
   return {
@@ -82,7 +85,27 @@ export default function AdminCalendar({ reservations: initial }) {
   const [showCancelled, setShowCancelled] = useState(false);
   const [showMoreDay, setShowMoreDay] = useState(null);
   const [view, setView] = useState("month");
+  const [isMobile, setIsMobile] = useState(false);
   const [date, setDate] = useState(new Date());
+
+  useEffect(() => {
+    const mobileViewport = window.matchMedia("(max-width: 639px)");
+    const updateCalendarLayout = () => {
+      setIsMobile(mobileViewport.matches);
+      if (mobileViewport.matches) {
+        setView((currentView) =>
+          currentView === "month" || currentView === "week"
+            ? "agenda"
+            : currentView,
+        );
+      }
+    };
+
+    updateCalendarLayout();
+    mobileViewport.addEventListener("change", updateCalendarLayout);
+    return () =>
+      mobileViewport.removeEventListener("change", updateCalendarLayout);
+  }, []);
 
   const visibleReservations = showCancelled
     ? reservations
@@ -252,7 +275,7 @@ export default function AdminCalendar({ reservations: initial }) {
       </label>
       <div className="min-w-0 rounded-xl border border-gray-200 bg-white p-2 text-gray-900 shadow dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 sm:p-4">
         <p className="mb-2 text-xs text-gray-500 dark:text-slate-400 sm:hidden">
-          Za pregled celog kalendara prevucite levo ili desno.
+          Na mobilnom su dostupni prikaz agende i pojedinačnog dana.
         </p>
         <Calendar
           className={`admin-calendar--${view}`}
@@ -260,9 +283,11 @@ export default function AdminCalendar({ reservations: initial }) {
           events={events}
           startAccessor="start"
           endAccessor="end"
-          style={{ height: 600 }}
+          style={{ height: isMobile ? "70dvh" : 600 }}
           selectable={view === "month" ? "ignoreEvents" : false}
           view={view}
+          views={isMobile ? MOBILE_CALENDAR_VIEWS : DESKTOP_CALENDAR_VIEWS}
+          length={isMobile ? 7 : 30}
           onView={setView}
           date={date}
           onNavigate={setDate}
