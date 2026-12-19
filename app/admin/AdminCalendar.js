@@ -3,7 +3,7 @@
 import { useState, useCallback, useEffect } from "react";
 import { Calendar, dateFnsLocalizer } from "react-big-calendar";
 import { format, parse, startOfWeek, getDay, isSameDay } from "date-fns";
-import { enUS } from "date-fns/locale/en-US";
+import { srLatn } from "date-fns/locale/sr-Latn";
 import {
   deleteCancelledReservation,
   getReservations,
@@ -12,7 +12,7 @@ import {
 import AdminPhoneReservationForm from "./_components/AdminPhoneReservationForm";
 import "react-big-calendar/lib/css/react-big-calendar.css";
 
-const locales = { "en-US": enUS };
+const locales = { "sr-Latn": srLatn };
 
 const localizer = dateFnsLocalizer({
   format,
@@ -280,6 +280,7 @@ export default function AdminCalendar({ reservations: initial }) {
         <Calendar
           className={`admin-calendar--${view}`}
           localizer={localizer}
+          culture="sr-Latn"
           events={events}
           startAccessor="start"
           endAccessor="end"
@@ -301,13 +302,21 @@ export default function AdminCalendar({ reservations: initial }) {
           onShowMore={handleShowMore}
           doShowMoreDrillDown={false}
           messages={{
+            date: "Datum",
+            time: "Vreme",
+            event: "Događaj",
+            allDay: "Ceo dan",
             today: "Danas",
             previous: "Prethodni",
             next: "Sledeći",
+            yesterday: "Juče",
+            tomorrow: "Sutra",
             month: "Mesec",
             week: "Nedelja",
+            work_week: "Radna nedelja",
             day: "Dan",
             agenda: "Agenda",
+            noEventsInRange: "Nema rezervacija u ovom periodu.",
             showMore: (total) => `+${total} još`,
           }}
         />

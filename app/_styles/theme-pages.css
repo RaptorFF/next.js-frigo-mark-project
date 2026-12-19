@@ -96,21 +96,33 @@
 }
 
 @media (max-width: 639px) {
+  .theme-admin .rbc-calendar {
+    width: 100%;
+    min-width: 0;
+  }
+
   .theme-admin .rbc-toolbar {
+    flex: none;
+    width: 100%;
+    min-width: 0;
     gap: 0.5rem;
   }
 
   .theme-admin .rbc-toolbar .rbc-toolbar-label {
-    flex-basis: 100%;
+    flex: none;
     order: -1;
+    width: 100%;
     padding: 0;
+    overflow-wrap: anywhere;
   }
 
   .theme-admin .rbc-toolbar .rbc-btn-group {
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
+    flex: none;
     width: 100%;
+    min-width: 0;
     max-width: 100%;
     white-space: normal;
   }
@@ -123,29 +135,48 @@
     padding: 0.5rem 0.65rem;
   }
 
-  .theme-admin .rbc-agenda-view table.rbc-agenda-table {
+  .theme-admin .rbc-agenda-view,
+  .theme-admin .rbc-agenda-content {
+    min-width: 0;
     width: 100%;
-    table-layout: fixed;
   }
 
-  .theme-admin .rbc-agenda-view table.rbc-agenda-table th,
-  .theme-admin .rbc-agenda-view table.rbc-agenda-table td {
+  .theme-admin .rbc-agenda-view > table.rbc-agenda-table {
+    display: none;
+  }
+
+  .theme-admin .rbc-agenda-view .rbc-agenda-content {
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+
+  .theme-admin .rbc-agenda-view .rbc-agenda-content table.rbc-agenda-table {
+    display: block;
+    width: 100%;
+    border: 0;
+  }
+
+  .theme-admin .rbc-agenda-view table.rbc-agenda-table tbody {
+    display: block;
+  }
+
+  .theme-admin .rbc-agenda-view table.rbc-agenda-table tbody > tr {
+    display: block;
+    margin-bottom: 0.5rem;
+    border-radius: 0.375rem;
+  }
+
+  .theme-admin .rbc-agenda-view table.rbc-agenda-table tbody > tr > td {
+    display: block;
+    width: auto;
+    padding: 0.25rem 0.625rem;
+    border: 0;
     overflow-wrap: anywhere;
-    padding: 0.375rem 0.25rem;
+    white-space: normal;
   }
 
   .theme-admin .rbc-agenda-view .rbc-agenda-date-cell {
-    width: 30%;
-  }
-
-  .theme-admin .rbc-agenda-view .rbc-agenda-time-cell {
-    width: 20%;
-    padding-left: 0.25rem;
-    padding-right: 0.25rem;
-  }
-
-  .theme-admin .rbc-agenda-view .rbc-agenda-event-cell {
-    width: 50%;
+    font-weight: 700;
   }
 }
 
