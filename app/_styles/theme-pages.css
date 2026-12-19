@@ -69,6 +69,15 @@
   color: #cbd5e1;
 }
 
+[data-theme="dark"] .theme-admin .admin-phone-reservation-form input,
+[data-theme="dark"] .theme-admin .admin-phone-reservation-form select,
+[data-theme="dark"] .theme-admin .admin-phone-reservation-form textarea {
+  background-color: #1e293b;
+  border-color: #475569;
+  color: #f1f5f9;
+  color-scheme: dark;
+}
+
 [data-theme="dark"] .theme-admin thead,
 [data-theme="dark"] .theme-admin tr:hover {
   background-color: #1e293b;
@@ -82,6 +91,10 @@
   background-color: #1e3a5f;
 }
 
+.theme-admin .admin-calendar--month .rbc-date-cell .rbc-button-link {
+  cursor: pointer;
+}
+
 [data-theme="dark"] .theme-admin .rbc-toolbar button {
   color: #e2e8f0;
   border-color: #64748b;
@@ -91,6 +104,19 @@
 [data-theme="dark"] .theme-admin .rbc-toolbar button:active,
 [data-theme="dark"] .theme-admin .rbc-toolbar button.rbc-active {
   background-color: #334155;
+  color: #fff;
+}
+
+[data-theme="dark"] .theme-admin .rbc-show-more {
+  background-color: rgba(37, 99, 235, 0.25);
+  border-radius: 4px;
+  color: #bfdbfe;
+  padding: 1px 4px;
+}
+
+[data-theme="dark"] .theme-admin .rbc-show-more:hover,
+[data-theme="dark"] .theme-admin .rbc-show-more:focus-visible {
+  background-color: rgba(37, 99, 235, 0.45);
   color: #fff;
 }
 

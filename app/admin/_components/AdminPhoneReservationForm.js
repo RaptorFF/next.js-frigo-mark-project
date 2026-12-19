@@ -205,17 +205,17 @@ export default function AdminPhoneReservationForm({
     >
       <form
         onSubmit={handleSubmit}
-        className="my-auto w-full max-w-2xl space-y-5 rounded-2xl bg-white p-6 shadow-2xl sm:p-8"
+        className="admin-phone-reservation-form my-auto max-h-[calc(100vh-2rem)] w-full max-w-2xl space-y-5 overflow-y-auto rounded-2xl border border-gray-200 bg-white p-6 text-gray-900 shadow-2xl dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 sm:p-8"
       >
         <div className="flex items-start justify-between gap-4">
           <div>
             <h2
               id="phone-booking-title"
-              className="text-2xl font-bold text-gray-900"
+              className="text-2xl font-bold text-gray-900 dark:text-slate-100"
             >
               {reservation ? "Izmena rezervacije" : "Telefonska rezervacija"}
             </h2>
-            <p className="mt-1 text-sm text-gray-600">
+            <p className="mt-1 text-sm text-gray-600 dark:text-slate-400">
               {reservation
                 ? "Izmena se proverava prema rasporedu i zauzetim terminima."
                 : "Rezervacija se upisuje u isti kalendar kao i online zakazivanje."}
@@ -224,7 +224,7 @@ export default function AdminPhoneReservationForm({
           <button
             type="button"
             onClick={onClose}
-            className="text-2xl leading-none text-gray-500 hover:text-gray-800"
+            className="cursor-pointer text-2xl leading-none text-gray-500 hover:text-gray-800 dark:text-slate-400 dark:hover:text-slate-100"
             aria-label="Zatvori formu"
           >
             ×
@@ -232,14 +232,14 @@ export default function AdminPhoneReservationForm({
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2">
-          <label className="space-y-2 text-sm font-semibold text-gray-700">
+          <label className="space-y-2 text-sm font-semibold text-gray-700 dark:text-slate-200">
             Usluga *
             <select
               name="serviceType"
               value={form.serviceType}
               onChange={handleChange}
               required
-              className="w-full rounded-lg border border-gray-300 px-4 py-3"
+              className="w-full rounded-lg border border-gray-300 px-4 py-3 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100"
             >
               <option value="">Izaberite uslugu</option>
               {Object.entries(SERVICE_LABELS).map(([key, label]) => (
@@ -249,7 +249,7 @@ export default function AdminPhoneReservationForm({
               ))}
             </select>
           </label>
-          <label className="space-y-2 text-sm font-semibold text-gray-700">
+          <label className="space-y-2 text-sm font-semibold text-gray-700 dark:text-slate-200">
             Datum *
             <input
               type="date"
@@ -259,10 +259,10 @@ export default function AdminPhoneReservationForm({
               min={getBelgradeDateOffset(0)}
               max={getBelgradeDateOffset(90)}
               required
-              className="w-full rounded-lg border border-gray-300 px-4 py-3"
+              className="w-full rounded-lg border border-gray-300 px-4 py-3 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100"
             />
           </label>
-          <label className="space-y-2 text-sm font-semibold text-gray-700">
+          <label className="space-y-2 text-sm font-semibold text-gray-700 dark:text-slate-200">
             Slobodan termin *
             <select
               name="time"
@@ -275,7 +275,7 @@ export default function AdminPhoneReservationForm({
                 availableTimes.length === 0
               }
               required
-              className="w-full rounded-lg border border-gray-300 px-4 py-3"
+              className="w-full rounded-lg border border-gray-300 px-4 py-3 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100"
             >
               <option value="">
                 {availabilityLoading
@@ -302,12 +302,12 @@ export default function AdminPhoneReservationForm({
               ))}
             </select>
             {availabilityError && (
-              <span role="alert" className="block font-normal text-red-700">
+              <span role="alert" className="block font-normal text-red-700 dark:text-red-400">
                 {availabilityError}
               </span>
             )}
           </label>
-          <label className="space-y-2 text-sm font-semibold text-gray-700">
+          <label className="space-y-2 text-sm font-semibold text-gray-700 dark:text-slate-200">
             Ime i prezime *
             <input
               name="name"
@@ -316,10 +316,10 @@ export default function AdminPhoneReservationForm({
               minLength={2}
               maxLength={255}
               required
-              className="w-full rounded-lg border border-gray-300 px-4 py-3"
+              className="w-full rounded-lg border border-gray-300 px-4 py-3 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100"
             />
           </label>
-          <label className="space-y-2 text-sm font-semibold text-gray-700">
+          <label className="space-y-2 text-sm font-semibold text-gray-700 dark:text-slate-200">
             Telefon *
             <input
               type="tel"
@@ -329,7 +329,7 @@ export default function AdminPhoneReservationForm({
               minLength={3}
               maxLength={50}
               required
-              className="w-full rounded-lg border border-gray-300 px-4 py-3"
+              className="w-full rounded-lg border border-gray-300 px-4 py-3 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100"
             />
           </label>
           <label className="space-y-2 text-sm font-semibold text-gray-700">
@@ -343,7 +343,7 @@ export default function AdminPhoneReservationForm({
               className="w-full rounded-lg border border-gray-300 px-4 py-3"
             />
           </label>
-          <label className="space-y-2 text-sm font-semibold text-gray-700 sm:col-span-2">
+          <label className="space-y-2 text-sm font-semibold text-gray-700 dark:text-slate-200 sm:col-span-2">
             Adresa usluge *
             <input
               name="address"
@@ -352,10 +352,10 @@ export default function AdminPhoneReservationForm({
               minLength={3}
               maxLength={500}
               required
-              className="w-full rounded-lg border border-gray-300 px-4 py-3"
+              className="w-full rounded-lg border border-gray-300 px-4 py-3 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100"
             />
           </label>
-          <label className="space-y-2 text-sm font-semibold text-gray-700 sm:col-span-2">
+          <label className="space-y-2 text-sm font-semibold text-gray-700 dark:text-slate-200 sm:col-span-2">
             Napomene
             <textarea
               name="notes"
@@ -363,13 +363,13 @@ export default function AdminPhoneReservationForm({
               onChange={handleChange}
               maxLength={2000}
               rows={3}
-              className="w-full resize-y rounded-lg border border-gray-300 px-4 py-3"
+              className="w-full resize-y rounded-lg border border-gray-300 px-4 py-3 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100"
             />
           </label>
         </div>
 
         {error && (
-          <p role="alert" className="text-sm font-medium text-red-700">
+          <p role="alert" className="text-sm font-medium text-red-700 dark:text-red-400">
             {error}
           </p>
         )}
@@ -379,14 +379,14 @@ export default function AdminPhoneReservationForm({
             type="button"
             onClick={onClose}
             disabled={submitting}
-            className="rounded-lg border border-gray-300 px-5 py-3 font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-60"
+            className="cursor-pointer rounded-lg border border-gray-300 px-5 py-3 font-semibold text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-800"
           >
             Otkaži
           </button>
           <button
             type="submit"
             disabled={submitting || availabilityLoading}
-            className="rounded-lg bg-blue-600 px-5 py-3 font-bold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
+            className="cursor-pointer rounded-lg bg-blue-600 px-5 py-3 font-bold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
           >
             {submitting
               ? "Čuvanje..."

@@ -28,7 +28,7 @@ export default function AdminSignOutButton() {
       <button
         type="button"
         onClick={handleSignOut}
-        className="text-sm font-semibold text-blue-600 hover:underline"
+        className="cursor-pointer text-sm font-semibold text-blue-600 hover:underline"
       >
         Odjava
       </button>

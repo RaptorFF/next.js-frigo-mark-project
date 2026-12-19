@@ -2,7 +2,7 @@
 
 import { useState, useCallback } from "react";
 import { Calendar, dateFnsLocalizer } from "react-big-calendar";
-import { format, parse, startOfWeek, getDay } from "date-fns";
+import { format, parse, startOfWeek, getDay, isSameDay } from "date-fns";
 import { enUS } from "date-fns/locale/en-US";
 import {
   deleteCancelledReservation,
@@ -64,8 +64,8 @@ function eventStyleGetter(event) {
       border: "none",
       borderRadius: "6px",
       color: "#fff",
-      fontSize: "0.78rem",
-      padding: "2px 6px",
+      fontSize: "0.72rem",
+      padding: "1px 5px",
     },
   };
 }
@@ -80,6 +80,7 @@ export default function AdminCalendar({ reservations: initial }) {
   const [addingReservation, setAddingReservation] = useState(false);
   const [editingReservation, setEditingReservation] = useState(null);
   const [showCancelled, setShowCancelled] = useState(false);
+  const [showMoreDay, setShowMoreDay] = useState(null);
   const [view, setView] = useState("month");
   const [date, setDate] = useState(new Date());
 
@@ -105,6 +106,37 @@ export default function AdminCalendar({ reservations: initial }) {
   const handleSelectReservation = (reservation) => {
     setDeleteError("");
     setSelected(reservation);
+  };
+
+  const handleOpenDay = (day, dayEvents) => {
+    setShowMoreDay({
+      date: day,
+      reservations: dayEvents
+        ? dayEvents.map((event) => event.resource)
+        : visibleReservations.filter((reservation) =>
+            isSameDay(new Date(reservation.starts_at), day),
+          ),
+    });
+  };
+
+  const handleShowMore = (dayEvents, day) => {
+    handleOpenDay(day, dayEvents);
+  };
+
+  const handleSelectSlot = (slotInfo) => {
+    if (view === "month" && slotInfo.action === "click") {
+      handleOpenDay(slotInfo.start);
+    }
+  };
+
+  const handleCalendarDrillDown = (day, targetView) => {
+    if (view === "month") {
+      handleOpenDay(day);
+      return;
+    }
+
+    setDate(day);
+    if (targetView) setView(targetView);
   };
 
   const handleStatusChange = async (id, status) => {
@@ -195,7 +227,7 @@ export default function AdminCalendar({ reservations: initial }) {
         <button
           type="button"
           onClick={() => setAddingReservation(true)}
-          className="rounded-lg bg-blue-600 px-5 py-3 font-bold text-white shadow-sm transition hover:bg-blue-700"
+          className="cursor-pointer rounded-lg bg-blue-600 px-5 py-3 font-bold text-white shadow-sm transition hover:bg-blue-700"
         >
           + Unesi telefonsku rezervaciju
         </button>
@@ -209,29 +241,37 @@ export default function AdminCalendar({ reservations: initial }) {
       )}
 
       {/* Kalendar */}
-      <label className="flex items-center gap-2 text-sm text-gray-700 dark:text-slate-200">
+      <label className="flex cursor-pointer items-center gap-2 text-sm text-gray-700 dark:text-slate-200">
         <input
           type="checkbox"
           checked={showCancelled}
           onChange={(event) => setShowCancelled(event.target.checked)}
-          className="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+          className="h-4 w-4 cursor-pointer rounded border-gray-300 text-blue-600 focus:ring-blue-500"
         />
         Prikaži otkazane rezervacije
       </label>
       <div className="bg-white text-gray-900 dark:bg-slate-900 dark:text-slate-100 rounded-xl shadow border border-gray-200 dark:border-slate-700 p-4">
         <Calendar
+          className={view === "month" ? "admin-calendar--month" : ""}
           localizer={localizer}
           events={events}
           startAccessor="start"
           endAccessor="end"
           style={{ height: 600 }}
+          selectable={view === "month" ? "ignoreEvents" : false}
           view={view}
           onView={setView}
           date={date}
           onNavigate={setDate}
+          onDrillDown={handleCalendarDrillDown}
+          onSelectSlot={handleSelectSlot}
+          dayPropGetter={() =>
+            view === "month" ? { style: { cursor: "pointer" } } : {}
+          }
           eventPropGetter={eventStyleGetter}
           onSelectEvent={handleSelectEvent}
-          popup
+          onShowMore={handleShowMore}
+          doShowMoreDrillDown={false}
           messages={{
             today: "Danas",
             previous: "Prethodni",
@@ -240,10 +280,102 @@ export default function AdminCalendar({ reservations: initial }) {
             week: "Nedelja",
             day: "Dan",
             agenda: "Agenda",
-            showMore: (total) => `+${total} više`,
+            showMore: (total) => `+${total} još`,
           }}
         />
       </div>
+
+      {showMoreDay && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
+          onClick={() => setShowMoreDay(null)}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="more-reservations-title"
+            className="max-h-[85vh] w-full max-w-lg space-y-4 overflow-y-auto rounded-2xl bg-white p-6 text-gray-900 shadow-2xl dark:bg-slate-900 dark:text-slate-100"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <h2
+                  id="more-reservations-title"
+                  className="text-xl font-bold"
+                >
+                  Rezervacije za{" "}
+                  {showMoreDay.date.toLocaleDateString("sr-RS", {
+                    timeZone: "Europe/Belgrade",
+                    day: "numeric",
+                    month: "long",
+                    year: "numeric",
+                  })}
+                </h2>
+                <p className="mt-1 text-sm text-gray-500 dark:text-slate-400">
+                  Izaberite rezervaciju za detalje.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowMoreDay(null)}
+                className="cursor-pointer text-2xl leading-none text-gray-400 hover:text-gray-600 dark:hover:text-slate-200"
+                aria-label="Zatvori listu rezervacija"
+              >
+                ×
+              </button>
+            </div>
+            {showMoreDay.reservations.length === 0 ? (
+              <p className="rounded-lg bg-gray-50 px-4 py-6 text-center text-sm text-gray-500 dark:bg-slate-800 dark:text-slate-400">
+                Nema rezervacija za izabrani dan.
+              </p>
+            ) : (
+              <div className="space-y-2">
+                {[...showMoreDay.reservations]
+                  .sort(
+                    (a, b) =>
+                      new Date(a.starts_at).getTime() -
+                      new Date(b.starts_at).getTime(),
+                  )
+                  .map((reservation) => (
+                  <button
+                    key={reservation.id}
+                    type="button"
+                    onClick={() => {
+                      setShowMoreDay(null);
+                      handleSelectReservation(reservation);
+                    }}
+                    className="flex w-full cursor-pointer items-center gap-3 rounded-lg border border-gray-200 p-3 text-left transition hover:bg-gray-50 dark:border-slate-700 dark:hover:bg-slate-800"
+                  >
+                    <span className="w-12 shrink-0 text-sm font-bold tabular-nums text-gray-700 dark:text-slate-200">
+                      {new Date(reservation.starts_at).toLocaleTimeString(
+                        "sr-RS",
+                        {
+                          timeZone: "Europe/Belgrade",
+                          hour: "2-digit",
+                          minute: "2-digit",
+                        },
+                      )}
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate font-semibold">
+                        {reservation.name}
+                      </span>
+                      <span className="block truncate text-sm text-gray-500 dark:text-slate-400">
+                        {reservation.service_name}
+                      </span>
+                    </span>
+                    <span
+                      className={`shrink-0 rounded border px-2 py-0.5 text-xs font-semibold ${STATUS_COLORS[reservation.status]}`}
+                    >
+                      {STATUS_LABELS[reservation.status]}
+                    </span>
+                  </button>
+                  ))}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
 
       {/* Modal detalji */}
       {selected && (
@@ -258,14 +390,14 @@ export default function AdminCalendar({ reservations: initial }) {
                   <button
                     type="button"
                     onClick={() => setEditingReservation(selected)}
-                    className="text-sm font-semibold text-blue-600 hover:underline"
+                    className="cursor-pointer text-sm font-semibold text-blue-600 hover:underline"
                   >
                     Izmeni
                   </button>
                 )}
                 <button
                   onClick={() => setSelected(null)}
-                  className="text-gray-400 hover:text-gray-600 text-2xl leading-none"
+                  className="cursor-pointer text-gray-400 hover:text-gray-600 text-2xl leading-none"
                   aria-label="Zatvori detalje rezervacije"
                 >
                   ×
@@ -354,7 +486,7 @@ export default function AdminCalendar({ reservations: initial }) {
                     key={key}
                     disabled={updating || selected.status === key}
                     onClick={() => handleStatusChange(selected.id, key)}
-                    className={`text-xs px-3 py-1.5 rounded-lg border font-medium transition disabled:opacity-50 disabled:cursor-not-allowed ${STATUS_COLORS[key]}`}
+                    className={`cursor-pointer text-xs px-3 py-1.5 rounded-lg border font-medium transition disabled:cursor-not-allowed disabled:opacity-50 ${STATUS_COLORS[key]}`}
                   >
                     {label}
                   </button>
@@ -365,7 +497,7 @@ export default function AdminCalendar({ reservations: initial }) {
                   type="button"
                   disabled={deleting}
                   onClick={handleDeleteReservation}
-                  className="mt-4 rounded-lg border border-red-300 px-3 py-2 text-sm font-semibold text-red-700 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="mt-4 cursor-pointer rounded-lg border border-red-300 px-3 py-2 text-sm font-semibold text-red-700 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {deleting ? "Brisanje..." : "Obriši otkazanu rezervaciju"}
                 </button>
@@ -448,7 +580,7 @@ export default function AdminCalendar({ reservations: initial }) {
                         e.stopPropagation();
                         handleSelectReservation(r);
                       }}
-                      className="text-blue-600 hover:underline text-xs"
+                      className="cursor-pointer text-blue-600 hover:underline text-xs"
                     >
                       Detalji
                     </button>
