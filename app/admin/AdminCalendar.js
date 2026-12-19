@@ -5,6 +5,7 @@ import { Calendar, dateFnsLocalizer } from "react-big-calendar";
 import { format, parse, startOfWeek, getDay } from "date-fns";
 import { enUS } from "date-fns/locale/en-US";
 import {
+  deleteCancelledReservation,
   getReservations,
   updateReservationStatus,
 } from "@/app/_actions/reservations";
@@ -74,12 +75,19 @@ export default function AdminCalendar({ reservations: initial }) {
   const [selected, setSelected] = useState(null);
   const [updating, setUpdating] = useState(false);
   const [updateError, setUpdateError] = useState("");
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState("");
   const [addingReservation, setAddingReservation] = useState(false);
   const [editingReservation, setEditingReservation] = useState(null);
+  const [showCancelled, setShowCancelled] = useState(false);
   const [view, setView] = useState("month");
   const [date, setDate] = useState(new Date());
 
-  const events = reservations.map((r) => {
+  const visibleReservations = showCancelled
+    ? reservations
+    : reservations.filter((reservation) => reservation.status !== "cancelled");
+
+  const events = visibleReservations.map((r) => {
     return {
       id: r.id,
       title: `${r.service_name} — ${r.name}`,
@@ -90,8 +98,14 @@ export default function AdminCalendar({ reservations: initial }) {
   });
 
   const handleSelectEvent = useCallback((event) => {
+    setDeleteError("");
     setSelected(event.resource);
   }, []);
+
+  const handleSelectReservation = (reservation) => {
+    setDeleteError("");
+    setSelected(reservation);
+  };
 
   const handleStatusChange = async (id, status) => {
     setUpdating(true);
@@ -107,6 +121,34 @@ export default function AdminCalendar({ reservations: initial }) {
       setUpdateError("Status rezervacije nije promenjen. Pokušajte ponovo.");
     } finally {
       setUpdating(false);
+    }
+  };
+
+  const handleDeleteReservation = async () => {
+    if (!selected || selected.status !== "cancelled") return;
+    if (
+      !window.confirm(
+        `Da li ste sigurni da želite trajno da obrišete otkazanu rezervaciju #${selected.id}? Ova radnja se ne može poništiti.`,
+      )
+    ) {
+      return;
+    }
+
+    setDeleting(true);
+    setDeleteError("");
+    try {
+      await deleteCancelledReservation(selected.id);
+      setReservations((previous) =>
+        previous.filter((reservation) => reservation.id !== selected.id),
+      );
+      setSelected(null);
+    } catch (error) {
+      console.error("Greška pri brisanju otkazane rezervacije:", error);
+      setDeleteError(
+        "Rezervacija nije obrisana. Proverite da li je i dalje otkazana i pokušajte ponovo.",
+      );
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -167,6 +209,15 @@ export default function AdminCalendar({ reservations: initial }) {
       )}
 
       {/* Kalendar */}
+      <label className="flex items-center gap-2 text-sm text-gray-700 dark:text-slate-200">
+        <input
+          type="checkbox"
+          checked={showCancelled}
+          onChange={(event) => setShowCancelled(event.target.checked)}
+          className="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+        />
+        Prikaži otkazane rezervacije
+      </label>
       <div className="bg-white text-gray-900 dark:bg-slate-900 dark:text-slate-100 rounded-xl shadow border border-gray-200 dark:border-slate-700 p-4">
         <Calendar
           localizer={localizer}
@@ -289,6 +340,11 @@ export default function AdminCalendar({ reservations: initial }) {
                   {updateError}
                 </p>
               )}
+              {deleteError && (
+                <p role="alert" className="mb-3 text-sm text-red-700">
+                  {deleteError}
+                </p>
+              )}
               <p className="text-sm font-semibold text-gray-700 mb-2">
                 Promeni status:
               </p>
@@ -304,6 +360,16 @@ export default function AdminCalendar({ reservations: initial }) {
                   </button>
                 ))}
               </div>
+              {selected.status === "cancelled" && (
+                <button
+                  type="button"
+                  disabled={deleting}
+                  onClick={handleDeleteReservation}
+                  className="mt-4 rounded-lg border border-red-300 px-3 py-2 text-sm font-semibold text-red-700 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  {deleting ? "Brisanje..." : "Obriši otkazanu rezervaciju"}
+                </button>
+              )}
             </div>
           </div>
         </div>
@@ -321,7 +387,7 @@ export default function AdminCalendar({ reservations: initial }) {
       <div className="bg-white text-gray-900 dark:bg-slate-900 dark:text-slate-100 rounded-xl shadow border border-gray-200 dark:border-slate-700 overflow-hidden">
         <div className="px-6 py-4 border-b border-gray-200">
           <h2 className="text-lg font-bold text-gray-900">
-            Sve rezervacije ({reservations.length})
+            Rezervacije ({visibleReservations.length})
           </h2>
         </div>
         <div className="overflow-x-auto">
@@ -338,11 +404,11 @@ export default function AdminCalendar({ reservations: initial }) {
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100">
-              {reservations.map((r) => (
+              {visibleReservations.map((r) => (
                 <tr
                   key={r.id}
                   className="hover:bg-gray-50 cursor-pointer"
-                  onClick={() => setSelected(r)}
+                  onClick={() => handleSelectReservation(r)}
                 >
                   <td className="px-4 py-3 text-gray-400">{r.id}</td>
                   <td className="px-4 py-3 font-medium">{r.name}</td>
@@ -380,7 +446,7 @@ export default function AdminCalendar({ reservations: initial }) {
                     <button
                       onClick={(e) => {
                         e.stopPropagation();
-                        setSelected(r);
+                        handleSelectReservation(r);
                       }}
                       className="text-blue-600 hover:underline text-xs"
                     >
@@ -389,13 +455,13 @@ export default function AdminCalendar({ reservations: initial }) {
                   </td>
                 </tr>
               ))}
-              {reservations.length === 0 && (
+              {visibleReservations.length === 0 && (
                 <tr>
                   <td
                     colSpan={7}
                     className="px-4 py-8 text-center text-gray-400"
                   >
-                    Nema rezervacija.
+                    Nema rezervacija za izabrani filter.
                   </td>
                 </tr>
               )}

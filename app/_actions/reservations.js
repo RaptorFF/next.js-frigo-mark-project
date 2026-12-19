@@ -275,3 +275,30 @@ export async function updateReservationStatus(id, status) {
 
   return { success: true };
 }
+
+export async function deleteCancelledReservation(id) {
+  if (!Number.isSafeInteger(id) || id < 1) {
+    throw new Error("Izabrana rezervacija nije ispravna.");
+  }
+
+  const { supabase, authorized } = await getAdminAccess();
+  if (!authorized) {
+    throw new Error("Prijavite se kao admin da biste brisali rezervacije.");
+  }
+
+  const { data, error } = await supabase.rpc(
+    "delete_cancelled_reservation",
+    { p_reservation_id: id },
+  );
+
+  if (error || data !== true) {
+    if (error) {
+      console.error("Greška pri brisanju otkazane rezervacije:", error);
+    }
+    throw new Error(
+      "Otkazanu rezervaciju nije moguće obrisati. Proverite da li je i dalje otkazana.",
+    );
+  }
+
+  return { success: true };
+}
