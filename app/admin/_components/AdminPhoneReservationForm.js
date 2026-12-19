@@ -1,0 +1,401 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import {
+  createAdminReservation,
+  getAvailableTimes,
+  updateAdminReservation,
+} from "@/app/_actions/reservations";
+
+const EMPTY_FORM = {
+  serviceType: "",
+  date: "",
+  time: "",
+  name: "",
+  email: "",
+  phone: "",
+  address: "",
+  notes: "",
+};
+
+const SERVICE_LABELS = {
+  installation: "Instalacija klima uređaja",
+  maintenance: "Održavanje HVAC sistema",
+  repair: "Popravka električnih aparata",
+  heatPump: "Instalacija i servis toplotnih pumpi",
+  cleaning: "Čišćenje kanala",
+  thermostat: "Instalacija termostata",
+  emergency: "Hitna usluga",
+};
+
+function getBelgradeDateOffset(days) {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Europe/Belgrade",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  })
+    .formatToParts(new Date())
+    .reduce((values, part) => {
+      if (part.type !== "literal") values[part.type] = part.value;
+      return values;
+    }, {});
+  const date = new Date(
+    Date.UTC(Number(parts.year), Number(parts.month) - 1, Number(parts.day)),
+  );
+  date.setUTCDate(date.getUTCDate() + days);
+  return date.toISOString().slice(0, 10);
+}
+
+function getReservationForm(reservation) {
+  if (!reservation) return EMPTY_FORM;
+
+  const dateParts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Europe/Belgrade",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  })
+    .formatToParts(new Date(reservation.starts_at))
+    .reduce((values, part) => {
+      if (part.type !== "literal") values[part.type] = part.value;
+      return values;
+    }, {});
+  const timeParts = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Europe/Belgrade",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  })
+    .formatToParts(new Date(reservation.starts_at))
+    .reduce((values, part) => {
+      if (part.type !== "literal") values[part.type] = part.value;
+      return values;
+    }, {});
+
+  return {
+    serviceType: reservation.service_type,
+    date: `${dateParts.year}-${dateParts.month}-${dateParts.day}`,
+    time: `${timeParts.hour}:${timeParts.minute}`,
+    name: reservation.name,
+    email: reservation.email ?? "",
+    phone: reservation.phone,
+    address: reservation.address,
+    notes: reservation.notes ?? "",
+  };
+}
+
+export default function AdminPhoneReservationForm({
+  onClose,
+  onCreated,
+  reservation = null,
+}) {
+  const [form, setForm] = useState(() => getReservationForm(reservation));
+  const [availableTimes, setAvailableTimes] = useState([]);
+  const [availabilityLoading, setAvailabilityLoading] = useState(false);
+  const [availabilityError, setAvailabilityError] = useState("");
+  const [availabilityRefresh, setAvailabilityRefresh] = useState(0);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    let active = true;
+
+    if (!form.serviceType || !form.date) return;
+
+    getAvailableTimes(form.serviceType, form.date, reservation?.id ?? null)
+      .then((result) => {
+        if (!active) return;
+        if (result.success) {
+          setAvailableTimes(result.times);
+        } else {
+          setAvailabilityError(result.error);
+        }
+      })
+      .catch((availabilityRequestError) => {
+        console.error(
+          "Greška pri učitavanju termina za telefonsku rezervaciju:",
+          availabilityRequestError,
+        );
+        if (active) {
+          setAvailabilityError("Slobodne termine nije moguće učitati.");
+        }
+      })
+      .finally(() => {
+        if (active) setAvailabilityLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [form.serviceType, form.date, availabilityRefresh, reservation?.id]);
+
+  const handleChange = (event) => {
+    const { name, value } = event.target;
+    const nextService = name === "serviceType" ? value : form.serviceType;
+    const nextDate = name === "date" ? value : form.date;
+
+    setForm((previous) => ({
+      ...previous,
+      [name]: value,
+      ...(name === "serviceType" || name === "date" ? { time: "" } : {}),
+    }));
+
+    if (name === "serviceType" || name === "date") {
+      setAvailableTimes([]);
+      setAvailabilityError("");
+      setAvailabilityLoading(Boolean(nextService && nextDate));
+    }
+  };
+
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+    setSubmitting(true);
+    setError("");
+
+    try {
+      const reservationData = {
+        ...form,
+        name: form.name.trim(),
+        email: form.email.trim(),
+        phone: form.phone.trim(),
+        address: form.address.trim(),
+        notes: form.notes.trim(),
+      };
+      const result = reservation
+        ? await updateAdminReservation({
+            ...reservationData,
+            id: reservation.id,
+          })
+        : await createAdminReservation(reservationData);
+
+      if (!result.success) {
+        setError(result.error);
+        setAvailabilityLoading(true);
+        setAvailableTimes([]);
+        setAvailabilityRefresh((previous) => previous + 1);
+        return;
+      }
+
+      try {
+        await onCreated(result.id);
+      } catch (refreshError) {
+        console.error(
+          "Rezervacija je sačuvana, ali kalendar nije osvežen:",
+          refreshError,
+        );
+        setError(
+          "Rezervacija je sačuvana, ali kalendar nije osvežen. Osvežite stranicu.",
+        );
+      }
+    } catch (submitError) {
+      console.error("Greška pri unosu telefonske rezervacije:", submitError);
+      setError("Rezervacija nije sačuvana. Pokušajte ponovo.");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/50 p-4"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="phone-booking-title"
+    >
+      <form
+        onSubmit={handleSubmit}
+        className="my-auto w-full max-w-2xl space-y-5 rounded-2xl bg-white p-6 shadow-2xl sm:p-8"
+      >
+        <div className="flex items-start justify-between gap-4">
+          <div>
+            <h2
+              id="phone-booking-title"
+              className="text-2xl font-bold text-gray-900"
+            >
+              {reservation ? "Izmena rezervacije" : "Telefonska rezervacija"}
+            </h2>
+            <p className="mt-1 text-sm text-gray-600">
+              {reservation
+                ? "Izmena se proverava prema rasporedu i zauzetim terminima."
+                : "Rezervacija se upisuje u isti kalendar kao i online zakazivanje."}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            className="text-2xl leading-none text-gray-500 hover:text-gray-800"
+            aria-label="Zatvori formu"
+          >
+            ×
+          </button>
+        </div>
+
+        <div className="grid gap-4 sm:grid-cols-2">
+          <label className="space-y-2 text-sm font-semibold text-gray-700">
+            Usluga *
+            <select
+              name="serviceType"
+              value={form.serviceType}
+              onChange={handleChange}
+              required
+              className="w-full rounded-lg border border-gray-300 px-4 py-3"
+            >
+              <option value="">Izaberite uslugu</option>
+              {Object.entries(SERVICE_LABELS).map(([key, label]) => (
+                <option key={key} value={key}>
+                  {label}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="space-y-2 text-sm font-semibold text-gray-700">
+            Datum *
+            <input
+              type="date"
+              name="date"
+              value={form.date}
+              onChange={handleChange}
+              min={getBelgradeDateOffset(0)}
+              max={getBelgradeDateOffset(90)}
+              required
+              className="w-full rounded-lg border border-gray-300 px-4 py-3"
+            />
+          </label>
+          <label className="space-y-2 text-sm font-semibold text-gray-700">
+            Slobodan termin *
+            <select
+              name="time"
+              value={form.time}
+              onChange={handleChange}
+              disabled={
+                availabilityLoading ||
+                !form.serviceType ||
+                !form.date ||
+                availableTimes.length === 0
+              }
+              required
+              className="w-full rounded-lg border border-gray-300 px-4 py-3"
+            >
+              <option value="">
+                {availabilityLoading
+                  ? "Učitavanje termina..."
+                  : !form.serviceType || !form.date
+                    ? "Izaberite uslugu i datum"
+                    : availableTimes.length === 0
+                      ? "Nema termina"
+                      : "Izaberite termin"}
+              </option>
+              {availableTimes.map((slot) => (
+                <option
+                  key={slot.time}
+                  value={slot.time}
+                  disabled={slot.status !== "available"}
+                >
+                  {slot.time}
+                  {slot.status === "busy"
+                    ? " — Zauzeto"
+                    : slot.status === "past"
+                      ? " — Prošlo"
+                      : ""}
+                </option>
+              ))}
+            </select>
+            {availabilityError && (
+              <span role="alert" className="block font-normal text-red-700">
+                {availabilityError}
+              </span>
+            )}
+          </label>
+          <label className="space-y-2 text-sm font-semibold text-gray-700">
+            Ime i prezime *
+            <input
+              name="name"
+              value={form.name}
+              onChange={handleChange}
+              minLength={2}
+              maxLength={255}
+              required
+              className="w-full rounded-lg border border-gray-300 px-4 py-3"
+            />
+          </label>
+          <label className="space-y-2 text-sm font-semibold text-gray-700">
+            Telefon *
+            <input
+              type="tel"
+              name="phone"
+              value={form.phone}
+              onChange={handleChange}
+              minLength={3}
+              maxLength={50}
+              required
+              className="w-full rounded-lg border border-gray-300 px-4 py-3"
+            />
+          </label>
+          <label className="space-y-2 text-sm font-semibold text-gray-700">
+            Email (opciono)
+            <input
+              type="email"
+              name="email"
+              value={form.email}
+              onChange={handleChange}
+              maxLength={254}
+              className="w-full rounded-lg border border-gray-300 px-4 py-3"
+            />
+          </label>
+          <label className="space-y-2 text-sm font-semibold text-gray-700 sm:col-span-2">
+            Adresa usluge *
+            <input
+              name="address"
+              value={form.address}
+              onChange={handleChange}
+              minLength={3}
+              maxLength={500}
+              required
+              className="w-full rounded-lg border border-gray-300 px-4 py-3"
+            />
+          </label>
+          <label className="space-y-2 text-sm font-semibold text-gray-700 sm:col-span-2">
+            Napomene
+            <textarea
+              name="notes"
+              value={form.notes}
+              onChange={handleChange}
+              maxLength={2000}
+              rows={3}
+              className="w-full resize-y rounded-lg border border-gray-300 px-4 py-3"
+            />
+          </label>
+        </div>
+
+        {error && (
+          <p role="alert" className="text-sm font-medium text-red-700">
+            {error}
+          </p>
+        )}
+
+        <div className="flex justify-end gap-3">
+          <button
+            type="button"
+            onClick={onClose}
+            disabled={submitting}
+            className="rounded-lg border border-gray-300 px-5 py-3 font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-60"
+          >
+            Otkaži
+          </button>
+          <button
+            type="submit"
+            disabled={submitting || availabilityLoading}
+            className="rounded-lg bg-blue-600 px-5 py-3 font-bold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            {submitting
+              ? "Čuvanje..."
+              : reservation
+                ? "Sačuvaj izmene"
+                : "Sačuvaj rezervaciju"}
+          </button>
+        </div>
+      </form>
+    </div>
+  );
+}

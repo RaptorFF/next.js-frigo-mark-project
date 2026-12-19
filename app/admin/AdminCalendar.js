@@ -4,7 +4,11 @@ import { useState, useCallback } from "react";
 import { Calendar, dateFnsLocalizer } from "react-big-calendar";
 import { format, parse, startOfWeek, getDay } from "date-fns";
 import { enUS } from "date-fns/locale/en-US";
-import { updateReservationStatus } from "@/app/_actions/reservations";
+import {
+  getReservations,
+  updateReservationStatus,
+} from "@/app/_actions/reservations";
+import AdminPhoneReservationForm from "./_components/AdminPhoneReservationForm";
 import "react-big-calendar/lib/css/react-big-calendar.css";
 
 const locales = { "en-US": enUS };
@@ -69,19 +73,18 @@ export default function AdminCalendar({ reservations: initial }) {
   const [reservations, setReservations] = useState(initial);
   const [selected, setSelected] = useState(null);
   const [updating, setUpdating] = useState(false);
+  const [updateError, setUpdateError] = useState("");
+  const [addingReservation, setAddingReservation] = useState(false);
+  const [editingReservation, setEditingReservation] = useState(null);
   const [view, setView] = useState("month");
   const [date, setDate] = useState(new Date());
 
   const events = reservations.map((r) => {
-    const start = new Date(
-      `${r.preferred_date.toISOString().slice(0, 10)}T${r.preferred_time}`,
-    );
-    const end = new Date(start.getTime() + 2 * 60 * 60 * 1000); // +2 sata
     return {
       id: r.id,
-      title: `${SERVICE_LABELS[r.service_type] ?? r.service_type} — ${r.name}`,
-      start,
-      end,
+      title: `${r.service_name} — ${r.name}`,
+      start: new Date(r.starts_at),
+      end: new Date(r.ends_at),
       resource: r,
     };
   });
@@ -92,12 +95,43 @@ export default function AdminCalendar({ reservations: initial }) {
 
   const handleStatusChange = async (id, status) => {
     setUpdating(true);
-    await updateReservationStatus(id, status);
-    setReservations((prev) =>
-      prev.map((r) => (r.id === id ? { ...r, status } : r)),
+    setUpdateError("");
+    try {
+      await updateReservationStatus(id, status);
+      setReservations((prev) =>
+        prev.map((r) => (r.id === id ? { ...r, status } : r)),
+      );
+      setSelected((prev) => (prev?.id === id ? { ...prev, status } : prev));
+    } catch (error) {
+      console.error("Greška pri promeni statusa rezervacije:", error);
+      setUpdateError("Status rezervacije nije promenjen. Pokušajte ponovo.");
+    } finally {
+      setUpdating(false);
+    }
+  };
+
+  const handleReservationCreated = async (reservationId) => {
+    const refreshedReservations = await getReservations();
+    setReservations(refreshedReservations);
+    setAddingReservation(false);
+    if (reservationId) {
+      setSelected(
+        refreshedReservations.find(
+          (reservation) => reservation.id === reservationId,
+        ) ?? null,
+      );
+    }
+  };
+
+  const handleReservationEdited = async (reservationId) => {
+    const refreshedReservations = await getReservations();
+    setReservations(refreshedReservations);
+    setEditingReservation(null);
+    setSelected(
+      refreshedReservations.find(
+        (reservation) => reservation.id === reservationId,
+      ) ?? null,
     );
-    setSelected((prev) => (prev?.id === id ? { ...prev, status } : prev));
-    setUpdating(false);
   };
 
   return (
@@ -114,6 +148,23 @@ export default function AdminCalendar({ reservations: initial }) {
           </span>
         ))}
       </div>
+
+      <div className="flex justify-end">
+        <button
+          type="button"
+          onClick={() => setAddingReservation(true)}
+          className="rounded-lg bg-blue-600 px-5 py-3 font-bold text-white shadow-sm transition hover:bg-blue-700"
+        >
+          + Unesi telefonsku rezervaciju
+        </button>
+      </div>
+
+      {addingReservation && (
+        <AdminPhoneReservationForm
+          onClose={() => setAddingReservation(false)}
+          onCreated={handleReservationCreated}
+        />
+      )}
 
       {/* Kalendar */}
       <div className="bg-white text-gray-900 dark:bg-slate-900 dark:text-slate-100 rounded-xl shadow border border-gray-200 dark:border-slate-700 p-4">
@@ -151,12 +202,24 @@ export default function AdminCalendar({ reservations: initial }) {
               <h2 className="text-xl font-bold text-gray-900">
                 Detalji rezervacije #{selected.id}
               </h2>
-              <button
-                onClick={() => setSelected(null)}
-                className="text-gray-400 hover:text-gray-600 text-2xl leading-none"
-              >
-                ×
-              </button>
+              <div className="flex items-center gap-3">
+                {["pending", "confirmed"].includes(selected.status) && (
+                  <button
+                    type="button"
+                    onClick={() => setEditingReservation(selected)}
+                    className="text-sm font-semibold text-blue-600 hover:underline"
+                  >
+                    Izmeni
+                  </button>
+                )}
+                <button
+                  onClick={() => setSelected(null)}
+                  className="text-gray-400 hover:text-gray-600 text-2xl leading-none"
+                  aria-label="Zatvori detalje rezervacije"
+                >
+                  ×
+                </button>
+              </div>
             </div>
 
             <div className="grid grid-cols-2 gap-3 text-sm">
@@ -178,15 +241,19 @@ export default function AdminCalendar({ reservations: initial }) {
               <div>
                 <p className="text-gray-500 font-medium">Datum</p>
                 <p className="font-semibold">
-                  {new Date(selected.preferred_date).toLocaleDateString(
-                    "sr-RS",
-                  )}
+                  {new Date(selected.starts_at).toLocaleDateString("sr-RS", {
+                    timeZone: "Europe/Belgrade",
+                  })}
                 </p>
               </div>
               <div>
                 <p className="text-gray-500 font-medium">Vreme</p>
                 <p className="font-semibold">
-                  {String(selected.preferred_time).slice(0, 5)}
+                  {new Date(selected.starts_at).toLocaleTimeString("sr-RS", {
+                    timeZone: "Europe/Belgrade",
+                    hour: "2-digit",
+                    minute: "2-digit",
+                  })}
                 </p>
               </div>
               <div>
@@ -199,7 +266,9 @@ export default function AdminCalendar({ reservations: initial }) {
               </div>
               <div className="col-span-2">
                 <p className="text-gray-500 font-medium">Email</p>
-                <p className="font-semibold">{selected.email}</p>
+                <p className="font-semibold">
+                  {selected.email || "Nije naveden"}
+                </p>
               </div>
               <div className="col-span-2">
                 <p className="text-gray-500 font-medium">Adresa</p>
@@ -215,6 +284,11 @@ export default function AdminCalendar({ reservations: initial }) {
 
             {/* Promena statusa */}
             <div className="border-t pt-4">
+              {updateError && (
+                <p role="alert" className="mb-3 text-sm text-red-700">
+                  {updateError}
+                </p>
+              )}
               <p className="text-sm font-semibold text-gray-700 mb-2">
                 Promeni status:
               </p>
@@ -233,6 +307,14 @@ export default function AdminCalendar({ reservations: initial }) {
             </div>
           </div>
         </div>
+      )}
+
+      {editingReservation && (
+        <AdminPhoneReservationForm
+          reservation={editingReservation}
+          onClose={() => setEditingReservation(null)}
+          onCreated={handleReservationEdited}
+        />
       )}
 
       {/* Tabela svih rezervacija */}
@@ -272,14 +354,20 @@ export default function AdminCalendar({ reservations: initial }) {
                           SERVICE_COLORS[r.service_type] ?? "#6b7280",
                       }}
                     >
-                      {SERVICE_LABELS[r.service_type] ?? r.service_type}
+                      {r.service_name}
                     </span>
                   </td>
                   <td className="px-4 py-3">
-                    {new Date(r.preferred_date).toLocaleDateString("sr-RS")}
+                    {new Date(r.starts_at).toLocaleDateString("sr-RS", {
+                      timeZone: "Europe/Belgrade",
+                    })}
                   </td>
                   <td className="px-4 py-3">
-                    {String(r.preferred_time).slice(0, 5)}
+                    {new Date(r.starts_at).toLocaleTimeString("sr-RS", {
+                      timeZone: "Europe/Belgrade",
+                      hour: "2-digit",
+                      minute: "2-digit",
+                    })}
                   </td>
                   <td className="px-4 py-3">
                     <span

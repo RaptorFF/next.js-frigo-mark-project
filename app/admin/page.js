@@ -1,23 +1,16 @@
 import { getReservations } from "@/app/_actions/reservations";
+import { getAdminAccess } from "@/lib/supabase/admin";
+import { redirect } from "next/navigation";
 import AdminCalendar from "./AdminCalendar";
+import AdminSignOutButton from "./_components/AdminSignOutButton";
 
 export const dynamic = "force-dynamic"; // uvek svježi podaci
 
 export default async function AdminPage() {
-  const reservations = await getReservations();
+  const { authorized } = await getAdminAccess();
+  if (!authorized) redirect("/admin/login");
 
-  // Serializacija — Date objekti se ne mogu direktno prenijeti u Client Component
-  const serialized = reservations.map((r) => ({
-    ...r,
-    preferred_date:
-      r.preferred_date instanceof Date
-        ? r.preferred_date
-        : new Date(r.preferred_date),
-    created_at:
-      r.created_at instanceof Date
-        ? r.created_at.toISOString()
-        : String(r.created_at),
-  }));
+  const reservations = await getReservations();
 
   return (
     <main className="theme-admin min-h-screen bg-gray-100 dark:bg-slate-950 pt-24 pb-16 px-4 sm:px-6 lg:px-8">
@@ -31,15 +24,24 @@ export default async function AdminPage() {
               Zakazane intervencije — FrigoMark
             </p>
           </div>
-          <a
-            href="/serviceBooking"
-            className="text-sm text-blue-600 dark:text-sky-300 hover:underline"
-          >
-            + Nova rezervacija
-          </a>
+          <div className="flex items-center gap-5">
+            <a
+              href="/admin/pricing"
+              className="text-sm text-blue-600 dark:text-sky-300 hover:underline"
+            >
+              Uredi cenovnik
+            </a>
+            <a
+              href="/serviceBooking"
+              className="text-sm text-blue-600 dark:text-sky-300 hover:underline"
+            >
+              + Nova rezervacija
+            </a>
+            <AdminSignOutButton />
+          </div>
         </div>
 
-        <AdminCalendar reservations={serialized} />
+        <AdminCalendar reservations={reservations} />
       </div>
     </main>
   );

@@ -1,7 +1,10 @@
 "use client";
 
-import { useState } from "react";
-import { submitReservation } from "@/app/_actions/reservations";
+import { useEffect, useState } from "react";
+import {
+  getAvailableTimes,
+  submitReservation,
+} from "@/app/_actions/reservations";
 
 const EMPTY_FORM = {
   serviceType: "",
@@ -42,19 +45,88 @@ function normalizePayload(data) {
   };
 }
 
+function getBelgradeDateOffset(days) {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Europe/Belgrade",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  })
+    .formatToParts(new Date())
+    .reduce((values, part) => {
+      if (part.type !== "literal") values[part.type] = part.value;
+      return values;
+    }, {});
+  const date = new Date(
+    Date.UTC(Number(parts.year), Number(parts.month) - 1, Number(parts.day)),
+  );
+  date.setUTCDate(date.getUTCDate() + days);
+  return date.toISOString().slice(0, 10);
+}
+
 export default function ServiceBooking() {
   const [bookingData, setBookingData] = useState(EMPTY_FORM);
   const [booked, setBooked] = useState(false);
   const [bookingSummary, setBookingSummary] = useState(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [availableTimes, setAvailableTimes] = useState([]);
+  const [availabilityLoading, setAvailabilityLoading] = useState(false);
+  const [availabilityError, setAvailabilityError] = useState("");
+  const [availabilityRefresh, setAvailabilityRefresh] = useState(0);
+
+  useEffect(() => {
+    let active = true;
+
+    if (!bookingData.serviceType || !bookingData.date) return;
+
+    getAvailableTimes(bookingData.serviceType, bookingData.date)
+      .then((result) => {
+        if (!active) return;
+        if (result.success) {
+          setAvailableTimes(result.times);
+        } else {
+          setAvailabilityError(result.error);
+        }
+      })
+      .catch((availabilityRequestError) => {
+        console.error("Greška pri učitavanju slobodnih termina:", availabilityRequestError);
+        if (active) {
+          setAvailabilityError(
+            "Slobodne termine trenutno nije moguće učitati.",
+          );
+        }
+      })
+      .finally(() => {
+        if (active) setAvailabilityLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [
+    bookingData.serviceType,
+    bookingData.date,
+    availabilityRefresh,
+  ]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
+    const nextServiceType =
+      name === "serviceType" ? value : bookingData.serviceType;
+    const nextDate = name === "date" ? value : bookingData.date;
+
     setBookingData((prev) => ({
       ...prev,
       [name]: value,
+      ...(name === "serviceType" || name === "date" ? { time: "" } : {}),
     }));
+
+    if (name === "serviceType" || name === "date") {
+      setAvailableTimes([]);
+      setAvailabilityError("");
+      setAvailabilityLoading(Boolean(nextServiceType && nextDate));
+    }
   };
 
   const handleSubmit = async (e) => {
@@ -86,6 +158,8 @@ export default function ServiceBooking() {
     } else {
       setBooked(false);
       setBookingSummary(null);
+      setAvailabilityLoading(true);
+      setAvailabilityRefresh((previous) => previous + 1);
       setError(
         result.error ??
           "Neuspešno slanje rezervacije. Proverite podatke i pokušajte ponovo.",
@@ -143,6 +217,8 @@ export default function ServiceBooking() {
                 name="date"
                 value={bookingData.date}
                 onChange={handleChange}
+                min={getBelgradeDateOffset(0)}
+                max={getBelgradeDateOffset(90)}
                 required
                 className="w-full px-5 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-blue-600 transition"
               />
@@ -154,14 +230,48 @@ export default function ServiceBooking() {
               <label className="block text-gray-700 font-semibold mb-3">
                 Preferirano vreme *
               </label>
-              <input
-                type="time"
+              <select
                 name="time"
                 value={bookingData.time}
                 onChange={handleChange}
                 required
+                disabled={
+                  availabilityLoading ||
+                  !bookingData.serviceType ||
+                  !bookingData.date ||
+                  availableTimes.length === 0
+                }
                 className="w-full px-5 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-blue-600 transition"
-              />
+              >
+                <option value="">
+                  {availabilityLoading
+                    ? "Učitavanje termina..."
+                    : !bookingData.serviceType || !bookingData.date
+                      ? "Izaberite uslugu i datum"
+                      : availableTimes.length === 0
+                        ? "Nema slobodnih termina"
+                        : "Izaberite slobodan termin"}
+                </option>
+                {availableTimes.map((availableTime) => (
+                  <option
+                    key={availableTime.time}
+                    value={availableTime.time}
+                    disabled={availableTime.status !== "available"}
+                  >
+                    {availableTime.time}
+                    {availableTime.status === "busy"
+                      ? " — Zauzeto"
+                      : availableTime.status === "past"
+                        ? " — Prošlo"
+                        : ""}
+                  </option>
+                ))}
+              </select>
+              {availabilityError && (
+                <p role="alert" className="mt-2 text-sm text-red-700">
+                  {availabilityError}
+                </p>
+              )}
             </div>
             <div>
               <label className="block text-gray-700 font-semibold mb-3">
@@ -182,14 +292,13 @@ export default function ServiceBooking() {
           <div className="grid md:grid-cols-2 gap-6">
             <div>
               <label className="block text-gray-700 font-semibold mb-3">
-                Email *
+                Email (opciono)
               </label>
               <input
                 type="email"
                 name="email"
                 value={bookingData.email}
                 onChange={handleChange}
-                required
                 className="w-full px-5 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-blue-600 transition"
                 placeholder="petar.petrovic@example.com"
               />
