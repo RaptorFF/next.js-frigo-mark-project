@@ -135,6 +135,49 @@
     padding: 0.5rem 0.65rem;
   }
 
+  .theme-admin .admin-calendar--month .rbc-month-row .rbc-row-content,
+  .theme-admin .admin-calendar--month .rbc-month-row .rbc-row-content > .rbc-row:first-child {
+    height: 100%;
+  }
+
+  .theme-admin .admin-calendar--month .rbc-date-cell {
+    padding: 0;
+  }
+
+  .theme-admin .admin-calendar-day {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.125rem;
+    width: 100%;
+    height: 100%;
+    cursor: pointer;
+    line-height: 1.2;
+  }
+
+  .theme-admin .admin-calendar-day:focus-visible {
+    outline: 2px solid #2563eb;
+    outline-offset: -2px;
+  }
+
+  .theme-admin .admin-calendar-day-count {
+    min-width: 1.125rem;
+    padding: 0.1rem 0.25rem;
+    border-radius: 9999px;
+    background: #dbeafe;
+    color: #1d4ed8;
+    font-size: 0.7rem;
+    font-weight: 600;
+    line-height: 1;
+    text-align: center;
+  }
+
+  [data-theme="dark"] .theme-admin .admin-calendar-day-count {
+    background: #1e40af;
+    color: #eff6ff;
+  }
+
   .theme-admin .rbc-agenda-view,
   .theme-admin .rbc-agenda-content {
     min-width: 0;

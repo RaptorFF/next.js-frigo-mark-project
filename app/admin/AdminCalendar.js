@@ -57,7 +57,7 @@ const STATUS_COLORS = {
 };
 
 const DESKTOP_CALENDAR_VIEWS = ["month", "week", "day", "agenda"];
-const MOBILE_CALENDAR_VIEWS = ["agenda", "day"];
+const MOBILE_CALENDAR_VIEWS = ["month", "day", "agenda"];
 
 function eventStyleGetter(event) {
   const color = SERVICE_COLORS[event.resource.service_type] ?? "#6b7280";
@@ -94,9 +94,7 @@ export default function AdminCalendar({ reservations: initial }) {
       setIsMobile(mobileViewport.matches);
       if (mobileViewport.matches) {
         setView((currentView) =>
-          currentView === "month" || currentView === "week"
-            ? "agenda"
-            : currentView,
+          currentView === "week" ? "month" : currentView,
         );
       }
     };
@@ -120,6 +118,35 @@ export default function AdminCalendar({ reservations: initial }) {
       resource: r,
     };
   });
+
+  const reservationCounts = visibleReservations.reduce((counts, reservation) => {
+    const day = format(new Date(reservation.starts_at), "yyyy-MM-dd");
+    counts[day] = (counts[day] ?? 0) + 1;
+    return counts;
+  }, {});
+
+  const mobileMonthComponents = {
+    month: {
+      dateHeader: ({ date: day, label, onDrillDown }) => {
+        const count = reservationCounts[format(day, "yyyy-MM-dd")] ?? 0;
+        return (
+          <button
+            type="button"
+            className="admin-calendar-day"
+            onClick={onDrillDown}
+            aria-label={`${format(day, "EEEE, d. MMMM yyyy.", { locale: srLatn })}, broj rezervacija: ${count}`}
+          >
+            <span>{label}</span>
+            {count > 0 && (
+              <span className="admin-calendar-day-count" aria-hidden="true">
+                {count}
+              </span>
+            )}
+          </button>
+        );
+      },
+    },
+  };
 
   const handleSelectEvent = useCallback((event) => {
     setDeleteError("");
@@ -274,20 +301,23 @@ export default function AdminCalendar({ reservations: initial }) {
         Prikaži otkazane rezervacije
       </label>
       <div className="min-w-0 rounded-xl border border-gray-200 bg-white p-2 text-gray-900 shadow dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 sm:p-4">
-        <p className="mb-2 text-xs text-gray-500 dark:text-slate-400 sm:hidden">
-          Na mobilnom su dostupni prikaz agende i pojedinačnog dana.
-        </p>
+        {view === "month" && (
+          <p className="mb-2 text-xs text-gray-500 dark:text-slate-400 sm:hidden">
+            Izaberite datum za pregled rezervacija.
+          </p>
+        )}
         <Calendar
           className={`admin-calendar--${view}`}
           localizer={localizer}
           culture="sr-Latn"
-          events={events}
+          events={isMobile && view === "month" ? [] : events}
           startAccessor="start"
           endAccessor="end"
-          style={{ height: isMobile ? "70dvh" : 600 }}
-          selectable={view === "month" ? "ignoreEvents" : false}
+          style={{ height: isMobile ? "max(480px, 70dvh)" : 600 }}
+          selectable={view === "month" && !isMobile ? "ignoreEvents" : false}
           view={view}
           views={isMobile ? MOBILE_CALENDAR_VIEWS : DESKTOP_CALENDAR_VIEWS}
+          components={isMobile ? mobileMonthComponents : undefined}
           length={isMobile ? 7 : 30}
           onView={setView}
           date={date}
@@ -341,11 +371,8 @@ export default function AdminCalendar({ reservations: initial }) {
                   className="text-xl font-bold"
                 >
                   Rezervacije za{" "}
-                  {showMoreDay.date.toLocaleDateString("sr-RS", {
-                    timeZone: "Europe/Belgrade",
-                    day: "numeric",
-                    month: "long",
-                    year: "numeric",
+                  {format(showMoreDay.date, "d. MMMM yyyy.", {
+                    locale: srLatn,
                   })}
                 </h2>
                 <p className="mt-1 text-sm text-gray-500 dark:text-slate-400">
