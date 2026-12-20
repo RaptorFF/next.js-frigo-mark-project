@@ -11,7 +11,13 @@ export default function HeroBackdrop() {
   useEffect(() => {
     const resumeVideo = () => {
       const video = videoRef.current;
-      if (!video || document.visibilityState === "hidden" || !video.paused) return;
+      if (!video || document.visibilityState === "hidden") return;
+
+      if (video.readyState >= video.HAVE_CURRENT_DATA) {
+        setIsVideoReady(true);
+      }
+
+      if (!video.paused) return;
 
       const playPromise = video.play();
       if (playPromise !== undefined) {
@@ -47,6 +53,8 @@ export default function HeroBackdrop() {
         preload="auto"
         poster="/images/living_room.webp"
         onLoadedData={() => setIsVideoReady(true)}
+        onCanPlay={() => setIsVideoReady(true)}
+        onPlaying={() => setIsVideoReady(true)}
         className={`absolute inset-0 h-full w-full object-cover object-[38%_center] md:object-center transition-all duration-500 ${
           isVideoReady ? "blur-0 scale-100" : "blur-md scale-105"
         }`}
