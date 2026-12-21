@@ -99,6 +99,15 @@ export default function AdminPhoneReservationForm({
   const [error, setError] = useState("");
 
   useEffect(() => {
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+    };
+  }, []);
+
+  useEffect(() => {
     let active = true;
 
     if (!form.serviceType || !form.date) return;
@@ -198,16 +207,16 @@ export default function AdminPhoneReservationForm({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/50 p-2 sm:p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="phone-booking-title"
     >
       <form
         onSubmit={handleSubmit}
-        className="admin-phone-reservation-form my-auto max-h-[calc(100dvh-1rem)] w-full max-w-2xl space-y-5 overflow-y-auto rounded-xl border border-gray-200 bg-white p-4 text-gray-900 shadow-2xl dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 sm:rounded-2xl sm:p-8"
+        className="admin-phone-reservation-form h-dvh w-full max-w-2xl space-y-5 overflow-y-auto overscroll-contain bg-white p-4 pb-[max(1rem,env(safe-area-inset-bottom))] text-gray-900 shadow-2xl dark:bg-slate-900 dark:text-slate-100 sm:my-auto sm:h-auto sm:max-h-[calc(100dvh-2rem)] sm:rounded-2xl sm:border sm:border-gray-200 sm:p-8 dark:sm:border-slate-700"
       >
-        <div className="flex items-start justify-between gap-4">
+        <div className="sticky top-0 z-10 -mx-4 -mt-4 flex items-start justify-between gap-4 bg-white px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-4 dark:bg-slate-900 sm:static sm:mx-0 sm:mt-0 sm:bg-transparent sm:p-0 dark:sm:bg-transparent">
           <div>
             <h2
               id="phone-booking-title"
@@ -302,7 +311,10 @@ export default function AdminPhoneReservationForm({
               ))}
             </select>
             {availabilityError && (
-              <span role="alert" className="block font-normal text-red-700 dark:text-red-400">
+              <span
+                role="alert"
+                className="block font-normal text-red-700 dark:text-red-400"
+              >
                 {availabilityError}
               </span>
             )}
@@ -369,7 +381,10 @@ export default function AdminPhoneReservationForm({
         </div>
 
         {error && (
-          <p role="alert" className="text-sm font-medium text-red-700 dark:text-red-400">
+          <p
+            role="alert"
+            className="text-sm font-medium text-red-700 dark:text-red-400"
+          >
             {error}
           </p>
         )}

@@ -119,11 +119,14 @@ export default function AdminCalendar({ reservations: initial }) {
     };
   });
 
-  const reservationCounts = visibleReservations.reduce((counts, reservation) => {
-    const day = format(new Date(reservation.starts_at), "yyyy-MM-dd");
-    counts[day] = (counts[day] ?? 0) + 1;
-    return counts;
-  }, {});
+  const reservationCounts = visibleReservations.reduce(
+    (counts, reservation) => {
+      const day = format(new Date(reservation.starts_at), "yyyy-MM-dd");
+      counts[day] = (counts[day] ?? 0) + 1;
+      return counts;
+    },
+    {},
+  );
 
   const mobileMonthComponents = {
     month: {
@@ -366,10 +369,7 @@ export default function AdminCalendar({ reservations: initial }) {
           >
             <div className="flex items-start justify-between gap-4">
               <div>
-                <h2
-                  id="more-reservations-title"
-                  className="text-xl font-bold"
-                >
+                <h2 id="more-reservations-title" className="text-xl font-bold">
                   Rezervacije za{" "}
                   {format(showMoreDay.date, "d. MMMM yyyy.", {
                     locale: srLatn,
@@ -401,39 +401,39 @@ export default function AdminCalendar({ reservations: initial }) {
                       new Date(b.starts_at).getTime(),
                   )
                   .map((reservation) => (
-                  <button
-                    key={reservation.id}
-                    type="button"
-                    onClick={() => {
-                      setShowMoreDay(null);
-                      handleSelectReservation(reservation);
-                    }}
-                    className="flex w-full cursor-pointer items-center gap-3 rounded-lg border border-gray-200 p-3 text-left transition hover:bg-gray-50 dark:border-slate-700 dark:hover:bg-slate-800"
-                  >
-                    <span className="w-12 shrink-0 text-sm font-bold tabular-nums text-gray-700 dark:text-slate-200">
-                      {new Date(reservation.starts_at).toLocaleTimeString(
-                        "sr-RS",
-                        {
-                          timeZone: "Europe/Belgrade",
-                          hour: "2-digit",
-                          minute: "2-digit",
-                        },
-                      )}
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate font-semibold">
-                        {reservation.name}
-                      </span>
-                      <span className="block truncate text-sm text-gray-500 dark:text-slate-400">
-                        {reservation.service_name}
-                      </span>
-                    </span>
-                    <span
-                      className={`shrink-0 rounded border px-2 py-0.5 text-xs font-semibold ${STATUS_COLORS[reservation.status]}`}
+                    <button
+                      key={reservation.id}
+                      type="button"
+                      onClick={() => {
+                        setShowMoreDay(null);
+                        handleSelectReservation(reservation);
+                      }}
+                      className="flex w-full cursor-pointer items-center gap-3 rounded-lg border border-gray-200 p-3 text-left transition hover:bg-gray-50 dark:border-slate-700 dark:hover:bg-slate-800"
                     >
-                      {STATUS_LABELS[reservation.status]}
-                    </span>
-                  </button>
+                      <span className="w-12 shrink-0 text-sm font-bold tabular-nums text-gray-700 dark:text-slate-200">
+                        {new Date(reservation.starts_at).toLocaleTimeString(
+                          "sr-RS",
+                          {
+                            timeZone: "Europe/Belgrade",
+                            hour: "2-digit",
+                            minute: "2-digit",
+                          },
+                        )}
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate font-semibold">
+                          {reservation.name}
+                        </span>
+                        <span className="block truncate text-sm text-gray-500 dark:text-slate-400">
+                          {reservation.service_name}
+                        </span>
+                      </span>
+                      <span
+                        className={`shrink-0 rounded border px-2 py-0.5 text-xs font-semibold ${STATUS_COLORS[reservation.status]}`}
+                      >
+                        {STATUS_LABELS[reservation.status]}
+                      </span>
+                    </button>
                   ))}
               </div>
             )}
@@ -444,9 +444,17 @@ export default function AdminCalendar({ reservations: initial }) {
       {/* Modal detalji */}
       {selected && (
         <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-4">
-          <div role="dialog" aria-modal="true" aria-labelledby="reservation-details-title" className="max-h-[calc(100dvh-2rem)] w-full max-w-lg space-y-4 overflow-y-auto rounded-2xl bg-white p-5 text-gray-900 shadow-2xl dark:bg-slate-900 dark:text-slate-100 sm:p-8">
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="reservation-details-title"
+            className="max-h-[calc(100dvh-2rem)] w-full max-w-lg space-y-4 overflow-y-auto rounded-2xl bg-white p-5 text-gray-900 shadow-2xl dark:bg-slate-900 dark:text-slate-100 sm:p-8"
+          >
             <div className="flex items-start justify-between gap-3">
-              <h2 id="reservation-details-title" className="min-w-0 break-words text-xl font-bold text-gray-900">
+              <h2
+                id="reservation-details-title"
+                className="min-w-0 wrap-break-word text-xl font-bold text-gray-900"
+              >
                 Detalji rezervacije #{selected.id}
               </h2>
               <div className="flex items-center gap-3">
@@ -469,7 +477,7 @@ export default function AdminCalendar({ reservations: initial }) {
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-3 break-words text-sm [overflow-wrap:anywhere]">
+            <div className="grid grid-cols-2 gap-3 wrap-break-word text-sm">
               <div>
                 <p className="text-gray-500 font-medium">Usluga</p>
                 <p className="font-semibold">
@@ -590,7 +598,7 @@ export default function AdminCalendar({ reservations: initial }) {
           </p>
         </div>
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[700px] text-sm">
+          <table className="w-full min-w-175 text-sm">
             <thead className="bg-gray-50 text-gray-600 uppercase text-xs">
               <tr>
                 <th className="px-4 py-3 text-left">#</th>
@@ -613,7 +621,7 @@ export default function AdminCalendar({ reservations: initial }) {
                   <td className="px-4 py-3 font-medium">{r.name}</td>
                   <td className="px-4 py-3">
                     <span
-                      className="inline-block text-xs text-white px-2 py-0.5 rounded-full"
+                      className="inline-block whitespace-nowrap text-xs text-white px-2 py-0.5 rounded-full"
                       style={{
                         backgroundColor:
                           SERVICE_COLORS[r.service_type] ?? "#6b7280",
@@ -636,7 +644,7 @@ export default function AdminCalendar({ reservations: initial }) {
                   </td>
                   <td className="px-4 py-3">
                     <span
-                      className={`text-xs font-semibold px-2 py-0.5 rounded border ${STATUS_COLORS[r.status]}`}
+                      className={`inline-block whitespace-nowrap text-xs font-semibold px-2 py-0.5 rounded border ${STATUS_COLORS[r.status]}`}
                     >
                       {STATUS_LABELS[r.status]}
                     </span>
