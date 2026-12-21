@@ -53,7 +53,7 @@ export default async function PricingPage() {
               )}
             </div>
 
-            <table className="w-full">
+            <table className="w-full table-fixed sm:table-auto">
               <tbody>
                 {category.service_prices.map((item, index) => (
                   <tr
@@ -62,7 +62,7 @@ export default async function PricingPage() {
                       index % 2 === 0 ? "bg-white" : "bg-blue-50/40"
                     }`}
                   >
-                    <td className="px-8 py-4">
+                    <td className="wrap-break-word px-4 py-4 sm:px-8">
                       <span className="text-sm font-semibold text-gray-900 md:text-base">
                         {item.name}
                       </span>
@@ -72,7 +72,7 @@ export default async function PricingPage() {
                         </span>
                       )}
                     </td>
-                    <td className="whitespace-nowrap px-8 py-4 text-right">
+                    <td className="wrap-break-word px-4 py-4 text-right sm:whitespace-nowrap sm:px-8">
                       <span className="text-sm font-bold text-blue-700 md:text-base">
                         {item.price}
                       </span>
