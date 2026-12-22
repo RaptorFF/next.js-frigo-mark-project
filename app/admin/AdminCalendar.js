@@ -68,6 +68,7 @@ const STATUS_COLORS = {
 
 const DESKTOP_CALENDAR_VIEWS = ["month", "week", "day", "agenda"];
 const MOBILE_CALENDAR_VIEWS = ["month", "day", "agenda"];
+const PHONE_RESERVATION_HISTORY_KEY = "__adminPhoneReservation";
 
 function eventStyleGetter(event) {
   const color = SERVICE_COLORS[event.resource.service_type] ?? "#6b7280";
@@ -109,6 +110,57 @@ export default function AdminCalendar({ reservations: initial }) {
   const [isMobile, setIsMobile] = useState(false);
   const [date, setDate] = useState(new Date());
   const today = new Date();
+
+  const openPhoneReservationModal = (modal) => {
+    window.history.pushState(
+      {
+        ...(window.history.state ?? {}),
+        [PHONE_RESERVATION_HISTORY_KEY]: modal,
+      },
+      "",
+      window.location.href,
+    );
+  };
+
+  const closePhoneReservationModal = () => {
+    if (window.history.state?.[PHONE_RESERVATION_HISTORY_KEY]) {
+      window.history.back();
+      return;
+    }
+
+    setAddingReservation(false);
+    setNewReservationDate("");
+    setEditingReservation(null);
+  };
+
+  useEffect(() => {
+    const handlePopState = (event) => {
+      const modal = event.state?.[PHONE_RESERVATION_HISTORY_KEY];
+
+      if (!modal) {
+        setAddingReservation(false);
+        setNewReservationDate("");
+        setEditingReservation(null);
+        return;
+      }
+
+      if (modal.type === "new") {
+        setAddingReservation(true);
+        setNewReservationDate(modal.initialDate);
+        setEditingReservation(null);
+      } else if (modal.type === "edit") {
+        setAddingReservation(false);
+        setEditingReservation(
+          reservations.find(
+            (reservation) => reservation.id === modal.reservationId,
+          ) ?? null,
+        );
+      }
+    };
+
+    window.addEventListener("popstate", handlePopState);
+    return () => window.removeEventListener("popstate", handlePopState);
+  }, [reservations]);
 
   useEffect(() => {
     const mobileViewport = window.matchMedia("(max-width: 639px)");
@@ -285,6 +337,7 @@ export default function AdminCalendar({ reservations: initial }) {
   };
 
   const handleAddReservation = (initialDate = "") => {
+    openPhoneReservationModal({ type: "new", initialDate });
     setCreatedReservation(null);
     setNewReservationDate(initialDate);
     setAddingReservation(true);
@@ -410,8 +463,7 @@ export default function AdminCalendar({ reservations: initial }) {
   const handleReservationCreated = async (reservationId) => {
     const refreshedReservations = await getReservations();
     setReservations(refreshedReservations);
-    setAddingReservation(false);
-    setNewReservationDate("");
+    closePhoneReservationModal();
     availabilitySearchRequest.current += 1;
     setAvailabilitySearch(null);
     setCreatedReservation(
@@ -424,7 +476,7 @@ export default function AdminCalendar({ reservations: initial }) {
   const handleReservationEdited = async () => {
     const refreshedReservations = await getReservations();
     setReservations(refreshedReservations);
-    setEditingReservation(null);
+    closePhoneReservationModal();
     setShowMoreDay(null);
     availabilitySearchRequest.current += 1;
     setAvailabilitySearch(null);
@@ -548,10 +600,7 @@ export default function AdminCalendar({ reservations: initial }) {
       {addingReservation && (
         <AdminPhoneReservationForm
           initialDate={newReservationDate}
-          onClose={() => {
-            setAddingReservation(false);
-            setNewReservationDate("");
-          }}
+          onClose={closePhoneReservationModal}
           onCreated={handleReservationCreated}
         />
       )}
@@ -748,7 +797,13 @@ export default function AdminCalendar({ reservations: initial }) {
                 {["pending", "confirmed"].includes(selected.status) && (
                   <button
                     type="button"
-                    onClick={() => setEditingReservation(selected)}
+                    onClick={() => {
+                      openPhoneReservationModal({
+                        type: "edit",
+                        reservationId: selected.id,
+                      });
+                      setEditingReservation(selected);
+                    }}
                     className="cursor-pointer text-sm font-semibold text-blue-600 hover:underline"
                   >
                     Izmeni
@@ -869,7 +924,7 @@ export default function AdminCalendar({ reservations: initial }) {
       {editingReservation && (
         <AdminPhoneReservationForm
           reservation={editingReservation}
-          onClose={() => setEditingReservation(null)}
+          onClose={closePhoneReservationModal}
           onCreated={handleReservationEdited}
         />
       )}
