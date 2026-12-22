@@ -2,7 +2,15 @@
 
 import { useState, useCallback, useEffect, useRef } from "react";
 import { Calendar, dateFnsLocalizer } from "react-big-calendar";
-import { format, parse, startOfWeek, getDay, isSameDay } from "date-fns";
+import {
+  format,
+  parse,
+  startOfWeek,
+  getDay,
+  isSameDay,
+  isBefore,
+  startOfDay,
+} from "date-fns";
 import { srLatn } from "date-fns/locale/sr-Latn";
 import {
   deleteCancelledReservation,
@@ -100,6 +108,7 @@ export default function AdminCalendar({ reservations: initial }) {
   const [view, setView] = useState("month");
   const [isMobile, setIsMobile] = useState(false);
   const [date, setDate] = useState(new Date());
+  const today = new Date();
 
   useEffect(() => {
     const mobileViewport = window.matchMedia("(max-width: 639px)");
@@ -199,6 +208,15 @@ export default function AdminCalendar({ reservations: initial }) {
     ? reservations
     : reservations.filter((reservation) => reservation.status !== "cancelled");
 
+  const dayReservations = visibleReservations
+    .filter((reservation) =>
+      isSameDay(new Date(reservation.starts_at), today),
+    )
+    .sort(
+      (first, second) =>
+        new Date(first.starts_at) - new Date(second.starts_at),
+    );
+
   const events = visibleReservations.map((r) => {
     return {
       id: r.id,
@@ -255,6 +273,7 @@ export default function AdminCalendar({ reservations: initial }) {
   };
 
   const handleOpenDay = (day, dayEvents) => {
+    setDate(day);
     setShowMoreDay({
       date: day,
       reservations: dayEvents
@@ -402,18 +421,19 @@ export default function AdminCalendar({ reservations: initial }) {
     );
   };
 
-  const handleReservationEdited = async (reservationId) => {
+  const handleReservationEdited = async () => {
     const refreshedReservations = await getReservations();
     setReservations(refreshedReservations);
     setEditingReservation(null);
+    setShowMoreDay(null);
     availabilitySearchRequest.current += 1;
     setAvailabilitySearch(null);
-    setSelected(
-      refreshedReservations.find(
-        (reservation) => reservation.id === reservationId,
-      ) ?? null,
-    );
+    setSelected(null);
   };
+
+  const isShowMoreDayPast =
+    showMoreDay &&
+    isBefore(startOfDay(showMoreDay.date), startOfDay(new Date()));
 
   return (
     <div className="space-y-6">
@@ -644,15 +664,17 @@ export default function AdminCalendar({ reservations: initial }) {
                 ×
               </button>
             </div>
-            <button
-              type="button"
-              onClick={() =>
-                handleAddReservation(format(showMoreDay.date, "yyyy-MM-dd"))
-              }
-              className="w-full cursor-pointer rounded-lg bg-blue-600 px-4 py-3 text-left font-semibold text-white transition hover:bg-blue-700"
-            >
-              + Unesi rezervaciju za ovaj dan
-            </button>
+            {!isShowMoreDayPast && (
+              <button
+                type="button"
+                onClick={() =>
+                  handleAddReservation(format(showMoreDay.date, "yyyy-MM-dd"))
+                }
+                className="w-full cursor-pointer rounded-lg bg-blue-600 px-4 py-3 text-left font-semibold text-white transition hover:bg-blue-700"
+              >
+                + Unesi rezervaciju za ovaj dan
+              </button>
+            )}
             {showMoreDay.reservations.length === 0 ? (
               <p className="rounded-lg bg-gray-50 px-4 py-6 text-center text-sm text-gray-500 dark:bg-slate-800 dark:text-slate-400">
                 Nema rezervacija za izabrani dan.
@@ -852,11 +874,11 @@ export default function AdminCalendar({ reservations: initial }) {
         />
       )}
 
-      {/* Tabela svih rezervacija */}
+      {/* Rezervacije za izabrani dan */}
       <div className="bg-white text-gray-900 dark:bg-slate-900 dark:text-slate-100 rounded-xl shadow border border-gray-200 dark:border-slate-700 overflow-hidden">
         <div className="border-b border-gray-200 px-4 py-4 sm:px-6">
           <h2 className="text-lg font-bold text-gray-900">
-            Rezervacije ({visibleReservations.length})
+            Rezervacije za danas ({dayReservations.length})
           </h2>
           <p className="mt-1 text-xs text-gray-500 dark:text-slate-400 sm:hidden">
             Prevucite tabelu levo ili desno za sve podatke.
@@ -876,13 +898,13 @@ export default function AdminCalendar({ reservations: initial }) {
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100">
-              {visibleReservations.map((r) => (
+              {dayReservations.map((r, index) => (
                 <tr
                   key={r.id}
                   className="hover:bg-gray-50 cursor-pointer"
                   onClick={() => handleSelectReservation(r)}
                 >
-                  <td className="px-4 py-3 text-gray-400">{r.id}</td>
+                  <td className="px-4 py-3 text-gray-400">{index + 1}</td>
                   <td className="px-4 py-3 font-medium">{r.name}</td>
                   <td className="px-4 py-3">
                     <span
@@ -927,13 +949,13 @@ export default function AdminCalendar({ reservations: initial }) {
                   </td>
                 </tr>
               ))}
-              {visibleReservations.length === 0 && (
+              {dayReservations.length === 0 && (
                 <tr>
                   <td
                     colSpan={7}
                     className="px-4 py-8 text-center text-gray-400"
                   >
-                    Nema rezervacija za izabrani filter.
+                    Nema rezervacija za danas.
                   </td>
                 </tr>
               )}
