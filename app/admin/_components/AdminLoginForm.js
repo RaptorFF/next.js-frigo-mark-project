@@ -1,11 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 
 export default function AdminLoginForm() {
-  const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -15,6 +13,7 @@ export default function AdminLoginForm() {
     event.preventDefault();
     setLoading(true);
     setError("");
+    let navigatingAway = false;
 
     try {
       const supabase = createSupabaseBrowserClient();
@@ -44,13 +43,15 @@ export default function AdminLoginForm() {
         return;
       }
 
-      router.replace("/admin");
-      router.refresh();
+      navigatingAway = true;
+      window.location.replace("/admin");
     } catch (loginError) {
       console.error("Greška pri prijavi admina:", loginError);
       setError("Prijava trenutno nije moguća. Pokušajte ponovo.");
     } finally {
-      setLoading(false);
+      if (!navigatingAway) {
+        setLoading(false);
+      }
     }
   };
 
