@@ -226,6 +226,47 @@ export async function getAvailableTimes(
   };
 }
 
+export async function getFirstAvailableTime(serviceType) {
+  if (typeof serviceType !== "string" || !serviceType.trim()) {
+    return {
+      success: false,
+      error: "Izaberite vrstu usluge.",
+    };
+  }
+
+  const { supabase, authorized } = await getAdminAccess();
+  if (!authorized) {
+    return {
+      success: false,
+      error: "Prijavite se kao admin da biste proverili slobodan termin.",
+    };
+  }
+
+  const { data, error } = await supabase.rpc("get_first_available_time", {
+    p_service_key: serviceType,
+  });
+
+  if (error) {
+    console.error("Greška pri traženju prvog slobodnog termina:", error);
+    return {
+      success: false,
+      error: "Prvi slobodan termin trenutno nije moguće pronaći.",
+    };
+  }
+
+  const firstAvailableTime = data?.[0];
+  if (!firstAvailableTime) {
+    return { success: true, available: false };
+  }
+
+  return {
+    success: true,
+    available: true,
+    date: firstAvailableTime.available_date,
+    time: firstAvailableTime.available_time.slice(0, 5),
+  };
+}
+
 export async function getReservations() {
   const { supabase, authorized } = await getAdminAccess();
   if (!authorized) {

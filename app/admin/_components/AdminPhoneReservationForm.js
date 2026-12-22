@@ -47,8 +47,8 @@ function getBelgradeDateOffset(days) {
   return date.toISOString().slice(0, 10);
 }
 
-function getReservationForm(reservation) {
-  if (!reservation) return EMPTY_FORM;
+function getReservationForm(reservation, initialDate) {
+  if (!reservation) return { ...EMPTY_FORM, date: initialDate };
 
   const dateParts = new Intl.DateTimeFormat("en-CA", {
     timeZone: "Europe/Belgrade",
@@ -89,8 +89,11 @@ export default function AdminPhoneReservationForm({
   onClose,
   onCreated,
   reservation = null,
+  initialDate = "",
 }) {
-  const [form, setForm] = useState(() => getReservationForm(reservation));
+  const [form, setForm] = useState(() =>
+    getReservationForm(reservation, initialDate),
+  );
   const [availableTimes, setAvailableTimes] = useState([]);
   const [availabilityLoading, setAvailabilityLoading] = useState(false);
   const [availabilityError, setAvailabilityError] = useState("");

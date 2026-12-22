@@ -1,11 +1,12 @@
 "use client";
 
-import { useState, useCallback, useEffect } from "react";
+import { useState, useCallback, useEffect, useRef } from "react";
 import { Calendar, dateFnsLocalizer } from "react-big-calendar";
 import { format, parse, startOfWeek, getDay, isSameDay } from "date-fns";
 import { srLatn } from "date-fns/locale/sr-Latn";
 import {
   deleteCancelledReservation,
+  getFirstAvailableTime,
   getReservations,
   updateReservationStatus,
 } from "@/app/_actions/reservations";
@@ -74,6 +75,11 @@ function eventStyleGetter(event) {
   };
 }
 
+function parseCalendarDate(dateString) {
+  const [year, month, day] = dateString.split("-").map(Number);
+  return new Date(year, month - 1, day, 12);
+}
+
 export default function AdminCalendar({ reservations: initial }) {
   const [reservations, setReservations] = useState(initial);
   const [selected, setSelected] = useState(null);
@@ -84,10 +90,13 @@ export default function AdminCalendar({ reservations: initial }) {
   const [realtimeError, setRealtimeError] = useState("");
   const [refreshError, setRefreshError] = useState("");
   const [addingReservation, setAddingReservation] = useState(false);
+  const [newReservationDate, setNewReservationDate] = useState("");
   const [createdReservation, setCreatedReservation] = useState(null);
   const [editingReservation, setEditingReservation] = useState(null);
   const [showCancelled, setShowCancelled] = useState(false);
   const [showMoreDay, setShowMoreDay] = useState(null);
+  const [availabilitySearch, setAvailabilitySearch] = useState(null);
+  const availabilitySearchRequest = useRef(0);
   const [view, setView] = useState("month");
   const [isMobile, setIsMobile] = useState(false);
   const [date, setDate] = useState(new Date());
@@ -115,6 +124,8 @@ export default function AdminCalendar({ reservations: initial }) {
     const supabase = createSupabaseBrowserClient();
     const scheduleRefresh = () => {
       if (!active) return;
+      availabilitySearchRequest.current += 1;
+      setAvailabilitySearch(null);
       window.clearTimeout(refreshTimeout);
       refreshTimeout = window.setTimeout(async () => {
         try {
@@ -176,6 +187,8 @@ export default function AdminCalendar({ reservations: initial }) {
     setRefreshError("");
     try {
       setReservations(await getReservations());
+      availabilitySearchRequest.current += 1;
+      setAvailabilitySearch(null);
     } catch (error) {
       console.error("Greška pri ručnom osvežavanju rezervacija:", error);
       setRefreshError("Rezervacije nije moguće osvežiti. Pokušajte ponovo.");
@@ -209,12 +222,15 @@ export default function AdminCalendar({ reservations: initial }) {
     month: {
       dateHeader: ({ date: day, label, onDrillDown }) => {
         const count = reservationCounts[format(day, "yyyy-MM-dd")] ?? 0;
+        const isFirstAvailableDate =
+          availabilitySearch?.status === "found" &&
+          format(day, "yyyy-MM-dd") === availabilitySearch.date;
         return (
           <button
             type="button"
-            className="admin-calendar-day"
+            className={`admin-calendar-day${isFirstAvailableDate ? " admin-calendar-day--first-available" : ""}`}
             onClick={onDrillDown}
-            aria-label={`${format(day, "EEEE, d. MMMM yyyy.", { locale: srLatn })}, broj rezervacija: ${count}`}
+            aria-label={`${format(day, "EEEE, d. MMMM yyyy.", { locale: srLatn })}, broj rezervacija: ${count}${isFirstAvailableDate ? `, prvi slobodan termin u ${availabilitySearch.time}` : ""}`}
           >
             <span>{label}</span>
             {count > 0 && (
@@ -249,6 +265,62 @@ export default function AdminCalendar({ reservations: initial }) {
     });
   };
 
+  const handleAddReservation = (initialDate = "") => {
+    setCreatedReservation(null);
+    setNewReservationDate(initialDate);
+    setAddingReservation(true);
+    setShowMoreDay(null);
+  };
+
+  const handleFindFirstAvailability = async (serviceType) => {
+    if (
+      availabilitySearch?.serviceType === serviceType &&
+      availabilitySearch.status !== "loading"
+    ) {
+      availabilitySearchRequest.current += 1;
+      setAvailabilitySearch(null);
+      return;
+    }
+
+    const requestId = ++availabilitySearchRequest.current;
+    setAvailabilitySearch({ serviceType, status: "loading" });
+
+    try {
+      const result = await getFirstAvailableTime(serviceType);
+      if (requestId !== availabilitySearchRequest.current) return;
+
+      if (!result.success) {
+        setAvailabilitySearch({
+          serviceType,
+          status: "error",
+          message: result.error,
+        });
+        return;
+      }
+
+      if (!result.available) {
+        setAvailabilitySearch({ serviceType, status: "unavailable" });
+        return;
+      }
+
+      setDate(parseCalendarDate(result.date));
+      setAvailabilitySearch({
+        serviceType,
+        status: "found",
+        date: result.date,
+        time: result.time,
+      });
+    } catch (error) {
+      if (requestId !== availabilitySearchRequest.current) return;
+      console.error("Greška pri traženju prvog slobodnog termina:", error);
+      setAvailabilitySearch({
+        serviceType,
+        status: "error",
+        message: "Prvi slobodan termin trenutno nije moguće pronaći.",
+      });
+    }
+  };
+
   const handleShowMore = (dayEvents, day) => {
     handleOpenDay(day, dayEvents);
   };
@@ -274,6 +346,8 @@ export default function AdminCalendar({ reservations: initial }) {
     setUpdateError("");
     try {
       await updateReservationStatus(id, status);
+      availabilitySearchRequest.current += 1;
+      setAvailabilitySearch(null);
       setReservations((prev) =>
         prev.map((r) => (r.id === id ? { ...r, status } : r)),
       );
@@ -318,6 +392,9 @@ export default function AdminCalendar({ reservations: initial }) {
     const refreshedReservations = await getReservations();
     setReservations(refreshedReservations);
     setAddingReservation(false);
+    setNewReservationDate("");
+    availabilitySearchRequest.current += 1;
+    setAvailabilitySearch(null);
     setCreatedReservation(
       refreshedReservations.find(
         (reservation) => reservation.id === reservationId,
@@ -329,6 +406,8 @@ export default function AdminCalendar({ reservations: initial }) {
     const refreshedReservations = await getReservations();
     setReservations(refreshedReservations);
     setEditingReservation(null);
+    availabilitySearchRequest.current += 1;
+    setAvailabilitySearch(null);
     setSelected(
       refreshedReservations.find(
         (reservation) => reservation.id === reservationId,
@@ -341,23 +420,60 @@ export default function AdminCalendar({ reservations: initial }) {
       {/* Legenda */}
       <div className="flex flex-wrap gap-3">
         {Object.entries(SERVICE_LABELS).map(([key, label]) => (
-          <span
+        <button
             key={key}
-            className="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full text-white"
+          type="button"
+          aria-pressed={availabilitySearch?.serviceType === key}
+          disabled={availabilitySearch?.status === "loading"}
+          onClick={() => handleFindFirstAvailability(key)}
+          className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium text-white transition disabled:cursor-wait disabled:opacity-70 ${
+            availabilitySearch?.serviceType === key
+              ? "ring-2 ring-gray-900 ring-offset-2 dark:ring-white"
+              : "hover:brightness-90"
+          }`}
             style={{ backgroundColor: SERVICE_COLORS[key] }}
           >
             {label}
-          </span>
+        </button>
         ))}
       </div>
+
+    {availabilitySearch && (
+      <div
+        role={
+          availabilitySearch.status === "error" ? "alert" : "status"
+        }
+        className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-900 dark:border-blue-800 dark:bg-blue-950 dark:text-blue-100"
+      >
+        <span>
+          {availabilitySearch.status === "loading" &&
+            `Tražim prvi slobodan termin za ${SERVICE_LABELS[availabilitySearch.serviceType]}...`}
+          {availabilitySearch.status === "found" &&
+            `Prvi slobodan termin za ${SERVICE_LABELS[availabilitySearch.serviceType]}: ${format(parseCalendarDate(availabilitySearch.date), "d. MMMM yyyy.", { locale: srLatn })} u ${availabilitySearch.time}.`}
+          {availabilitySearch.status === "unavailable" &&
+            `Nema slobodnih termina za ${SERVICE_LABELS[availabilitySearch.serviceType]} u narednih 90 dana.`}
+          {availabilitySearch.status === "error" &&
+            availabilitySearch.message}
+        </span>
+        {availabilitySearch.status !== "loading" && (
+          <button
+            type="button"
+            onClick={() => {
+              availabilitySearchRequest.current += 1;
+              setAvailabilitySearch(null);
+            }}
+            className="cursor-pointer font-semibold underline underline-offset-2"
+          >
+            Očisti pretragu
+          </button>
+        )}
+      </div>
+    )}
 
       <div className="flex justify-end">
         <button
           type="button"
-          onClick={() => {
-            setCreatedReservation(null);
-            setAddingReservation(true);
-          }}
+          onClick={() => handleAddReservation()}
           className="w-full cursor-pointer rounded-lg bg-blue-600 px-5 py-3 font-bold text-white shadow-sm transition hover:bg-blue-700 sm:w-auto"
         >
           + Unesi telefonsku rezervaciju
@@ -411,7 +527,11 @@ export default function AdminCalendar({ reservations: initial }) {
 
       {addingReservation && (
         <AdminPhoneReservationForm
-          onClose={() => setAddingReservation(false)}
+          initialDate={newReservationDate}
+          onClose={() => {
+            setAddingReservation(false);
+            setNewReservationDate("");
+          }}
           onCreated={handleReservationCreated}
         />
       )}
@@ -450,9 +570,22 @@ export default function AdminCalendar({ reservations: initial }) {
           onNavigate={setDate}
           onDrillDown={handleCalendarDrillDown}
           onSelectSlot={handleSelectSlot}
-          dayPropGetter={() =>
-            view === "month" ? { style: { cursor: "pointer" } } : {}
-          }
+          dayPropGetter={(day) => {
+            const isFirstAvailableDate =
+              availabilitySearch?.status === "found" &&
+              format(day, "yyyy-MM-dd") === availabilitySearch.date;
+            return {
+              style: {
+                ...(view === "month" ? { cursor: "pointer" } : {}),
+                ...(isFirstAvailableDate
+                  ? {
+                      backgroundColor: "rgb(34 197 94 / 0.12)",
+                      boxShadow: "inset 0 0 0 3px #16a34a",
+                    }
+                  : {}),
+              },
+            };
+          }}
           eventPropGetter={eventStyleGetter}
           onSelectEvent={handleSelectEvent}
           onShowMore={handleShowMore}
@@ -511,6 +644,15 @@ export default function AdminCalendar({ reservations: initial }) {
                 ×
               </button>
             </div>
+            <button
+              type="button"
+              onClick={() =>
+                handleAddReservation(format(showMoreDay.date, "yyyy-MM-dd"))
+              }
+              className="w-full cursor-pointer rounded-lg bg-blue-600 px-4 py-3 text-left font-semibold text-white transition hover:bg-blue-700"
+            >
+              + Unesi rezervaciju za ovaj dan
+            </button>
             {showMoreDay.reservations.length === 0 ? (
               <p className="rounded-lg bg-gray-50 px-4 py-6 text-center text-sm text-gray-500 dark:bg-slate-800 dark:text-slate-400">
                 Nema rezervacija za izabrani dan.

@@ -161,6 +161,18 @@
     outline-offset: -2px;
   }
 
+  .theme-admin .admin-calendar-day--first-available {
+    border-radius: 0.5rem;
+    background: #dcfce7;
+    box-shadow: inset 0 0 0 2px #16a34a;
+    color: #166534;
+  }
+
+  [data-theme="dark"] .theme-admin .admin-calendar-day--first-available {
+    background: #14532d;
+    color: #dcfce7;
+  }
+
   .theme-admin .admin-calendar-day-count {
     min-width: 1.125rem;
     padding: 0.1rem 0.25rem;
