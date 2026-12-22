@@ -1,8 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import {
   getAvailableTimes,
+  getPublicFirstAvailableTime,
   submitReservation,
 } from "@/app/_actions/reservations";
 
@@ -74,6 +76,74 @@ export default function ServiceBooking() {
   const [availabilityLoading, setAvailabilityLoading] = useState(false);
   const [availabilityError, setAvailabilityError] = useState("");
   const [availabilityRefresh, setAvailabilityRefresh] = useState(0);
+  const [firstAvailable, setFirstAvailable] = useState(null);
+  const [firstAvailabilityRequest, setFirstAvailabilityRequest] = useState(0);
+  const [firstAvailableDismissed, setFirstAvailableDismissed] =
+    useState(false);
+
+  const firstAvailabilityIsCurrent =
+    firstAvailable?.serviceType === bookingData.serviceType &&
+    firstAvailable?.request === firstAvailabilityRequest &&
+    firstAvailable?.refresh === availabilityRefresh;
+  const firstAvailabilityLoading =
+    Boolean(bookingData.serviceType) && !firstAvailabilityIsCurrent;
+  const firstAvailabilityError = firstAvailabilityIsCurrent
+    ? firstAvailable?.error
+    : "";
+  const firstAvailableTime = firstAvailabilityIsCurrent
+    ? firstAvailable?.result
+    : null;
+
+  useEffect(() => {
+    if (booked && bookingSummary) {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  }, [booked, bookingSummary]);
+
+  useEffect(() => {
+    let active = true;
+
+    if (!bookingData.serviceType) {
+      return;
+    }
+
+    const serviceType = bookingData.serviceType;
+    const request = firstAvailabilityRequest;
+    const refresh = availabilityRefresh;
+
+    getPublicFirstAvailableTime(serviceType)
+      .then((result) => {
+        if (!active) return;
+        setFirstAvailable({
+          serviceType,
+          request,
+          refresh,
+          ...(result.success ? { result } : { error: result.error }),
+        });
+      })
+      .catch((availabilityRequestError) => {
+        console.error(
+          "Greška pri traženju prvog slobodnog termina:",
+          availabilityRequestError,
+        );
+        if (active) {
+          setFirstAvailable({
+            serviceType,
+            request,
+            refresh,
+            error: "Prvi slobodan termin trenutno nije moguće pronaći.",
+          });
+        }
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [
+    bookingData.serviceType,
+    firstAvailabilityRequest,
+    availabilityRefresh,
+  ]);
 
   useEffect(() => {
     let active = true;
@@ -115,6 +185,12 @@ export default function ServiceBooking() {
     const nextServiceType =
       name === "serviceType" ? value : bookingData.serviceType;
     const nextDate = name === "date" ? value : bookingData.date;
+    const nextTime =
+      name === "time"
+        ? value
+        : name === "serviceType" || name === "date"
+          ? ""
+          : bookingData.time;
 
     setBookingData((prev) => ({
       ...prev,
@@ -127,6 +203,36 @@ export default function ServiceBooking() {
       setAvailabilityError("");
       setAvailabilityLoading(Boolean(nextServiceType && nextDate));
     }
+
+    if (name === "serviceType") {
+      setFirstAvailabilityRequest((previous) => previous + 1);
+      setFirstAvailableDismissed(false);
+    } else if (
+      (name === "date" || name === "time") &&
+      firstAvailableTime?.available &&
+      nextDate &&
+      nextTime &&
+      (nextDate !== firstAvailableTime.date ||
+        nextTime !== firstAvailableTime.time)
+    ) {
+      setFirstAvailableDismissed(true);
+    }
+  };
+
+  const handleSelectFirstAvailable = () => {
+    if (!firstAvailableTime?.available) return;
+
+    setBookingData((previous) => ({
+      ...previous,
+      date: firstAvailableTime.date,
+      time: firstAvailableTime.time,
+    }));
+    setAvailableTimes([
+      { time: firstAvailableTime.time, status: "available" },
+    ]);
+    setAvailabilityError("");
+    setAvailabilityLoading(true);
+    setFirstAvailableDismissed(true);
   };
 
   const handleSubmit = async (e) => {
@@ -151,15 +257,12 @@ export default function ServiceBooking() {
       });
       setBooked(true);
       setBookingData(EMPTY_FORM);
-      setTimeout(() => {
-        setBooked(false);
-        setBookingSummary(null);
-      }, 9000);
     } else {
       setBooked(false);
       setBookingSummary(null);
       setAvailabilityLoading(true);
       setAvailabilityRefresh((previous) => previous + 1);
+      setFirstAvailableDismissed(false);
       setError(
         result.error ??
           "Neuspešno slanje rezervacije. Proverite podatke i pokušajte ponovo.",
@@ -168,22 +271,81 @@ export default function ServiceBooking() {
     }
   };
 
+  const handleNewReservation = () => {
+    setBooked(false);
+    setBookingSummary(null);
+    setBookingData(EMPTY_FORM);
+    setAvailableTimes([]);
+    setAvailabilityError("");
+    setAvailabilityLoading(false);
+    setFirstAvailableDismissed(false);
+    setError("");
+  };
+
   return (
     <section className="section-container bg-blue-100 flex flex-col items-center">
       <div className="max-w-4xl mx-auto px-6 sm:px-8 lg:px-10">
         <div className="text-center mb-16">
           <h2 className="text-4xl md:text-5xl font-bold text-gray-900 mb-6 tracking-tight">
-            Rezervišite svoju HVAC uslugu danas
+            {booked && bookingSummary
+              ? "Rezervacija je uspešno poslata"
+              : "Rezervišite svoju HVAC uslugu danas"}
           </h2>
           <p className="text-lg text-gray-600 leading-relaxed py-4">
-            Rezervišite svoj termin brzo i jednostavno
+            {booked && bookingSummary
+              ? "Uskoro ćemo vas kontaktirati putem emaila ili telefona koji ste uneli."
+              : "Rezervišite svoj termin brzo i jednostavno"}
           </p>
         </div>
 
-        <form
-          onSubmit={handleSubmit}
-          className="bg-white rounded-xl shadow-lg p-12 space-y-8 border border-gray-100"
-        >
+        {booked && bookingSummary ? (
+          <div
+            role="status"
+            aria-live="polite"
+            className="rounded-xl border border-green-200 bg-white p-8 text-gray-900 shadow-lg dark:border-green-900 dark:bg-slate-900 dark:text-slate-100 sm:p-10"
+          >
+            <h3 className="text-2xl font-bold">Detalji rezervacije</h3>
+            <div className="mt-5 space-y-3 border-t border-gray-200 pt-5 dark:border-slate-700">
+              <p>
+                <span className="font-semibold">Usluga:</span>{" "}
+                {bookingSummary.serviceType}
+              </p>
+              <p>
+                <span className="font-semibold">Termin:</span>{" "}
+                {formatBookingDate(bookingSummary.date)} u {bookingSummary.time}
+              </p>
+              {bookingSummary.id && (
+                <p>
+                  <span className="font-semibold">Broj rezervacije:</span> #
+                  {bookingSummary.id}
+                </p>
+              )}
+            </div>
+            <p className="mt-5 text-sm text-gray-600 dark:text-slate-300">
+              Ako ne dobijete odgovor u roku od 24h, pozovite nas na{" "}
+              <span className="font-semibold">064/286-9648</span>.
+            </p>
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+              <button
+                type="button"
+                onClick={handleNewReservation}
+                className="rounded-lg bg-blue-600 px-6 py-3 text-center font-bold text-white shadow-sm transition hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 dark:bg-blue-500 dark:text-slate-950 dark:hover:bg-blue-400 dark:focus:ring-offset-slate-900"
+              >
+                Nova rezervacija
+              </button>
+              <Link
+                href="/"
+                className="rounded-lg border border-gray-300 px-6 py-3 text-center font-semibold text-gray-700 transition hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-800 dark:focus:ring-offset-slate-900"
+              >
+                Nazad na početnu stranu
+              </Link>
+            </div>
+          </div>
+        ) : (
+          <form
+            onSubmit={handleSubmit}
+            className="bg-white rounded-xl shadow-lg p-12 space-y-8 border border-gray-100"
+          >
           <div className="grid md:grid-cols-2 gap-8">
             <div>
               <label className="block text-gray-700 font-semibold mb-3">
@@ -207,6 +369,56 @@ export default function ServiceBooking() {
                 <option value="thermostat">Instalacija termostata</option>
                 <option value="emergency">Hitna usluga</option>
               </select>
+              {bookingData.serviceType && (
+                <div className="mt-3 text-sm">
+                  {firstAvailabilityLoading ? (
+                    <p role="status" className="text-gray-600 dark:text-slate-300">
+                      Tražimo prvi slobodan termin...
+                    </p>
+                  ) : firstAvailabilityError ? (
+                    <p role="alert" className="text-red-700">
+                      {firstAvailabilityError}
+                    </p>
+                  ) : firstAvailableTime?.available ? (
+                    firstAvailableDismissed ? null : (
+                      <div className="rounded-lg border border-blue-300 bg-blue-50 p-4 shadow-sm dark:border-blue-800 dark:bg-blue-950">
+                        <p className="text-sm font-bold text-blue-900 dark:text-blue-100">
+                          Prvi slobodan termin
+                        </p>
+                        <p
+                          role="status"
+                          className="mt-1 text-lg font-bold text-gray-900 dark:text-slate-100"
+                        >
+                          {formatBookingDate(firstAvailableTime.date)} u{" "}
+                          {firstAvailableTime.time}
+                        </p>
+                        <button
+                          type="button"
+                          onClick={handleSelectFirstAvailable}
+                          disabled={
+                            bookingData.date === firstAvailableTime.date &&
+                            bookingData.time === firstAvailableTime.time
+                          }
+                          className="mt-3 rounded-md bg-blue-600 px-4 py-2 font-semibold text-white shadow-sm transition hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 disabled:cursor-default disabled:bg-blue-800 dark:bg-blue-500 dark:text-slate-950 dark:hover:bg-blue-400 dark:focus:ring-blue-400 dark:focus:ring-offset-slate-900 dark:disabled:bg-blue-900 dark:disabled:text-slate-300"
+                        >
+                          {bookingData.date === firstAvailableTime.date &&
+                          bookingData.time === firstAvailableTime.time
+                            ? "Termin je izabran"
+                            : "Izaberi ovaj termin"}
+                        </button>
+                        <p className="mt-2 text-sm text-gray-600 dark:text-slate-300">
+                          Ako vam ovaj termin ne odgovara, izaberite drugi
+                          datum i vreme u nastavku.
+                        </p>
+                      </div>
+                    )
+                  ) : (
+                    <p role="status" className="text-gray-600 dark:text-slate-300">
+                      Nema slobodnih termina u narednih 90 dana.
+                    </p>
+                  )}
+                </div>
+              )}
             </div>
             <div>
               <label className="block text-gray-700 font-semibold mb-3">
@@ -355,64 +567,9 @@ export default function ServiceBooking() {
           >
             {loading ? "Slanje rezervacije..." : "Potvrdite rezervaciju"}
           </button>
-        </form>
+          </form>
+        )}
       </div>
-
-      {booked && bookingSummary && (
-        <div className="fixed z-50 left-4 right-4 bottom-4 sm:left-auto sm:right-6 sm:bottom-6 sm:w-full sm:max-w-md">
-          <div
-            role="status"
-            aria-live="polite"
-            className="booking-success-toast toast-enter rounded-lg border border-green-400 bg-green-100 text-green-950 shadow-xl p-4"
-          >
-            <div className="flex items-start justify-between gap-4">
-              <div>
-                <p className="text-lg font-bold leading-snug">
-                  Rezervacija je uspešno poslata.
-                </p>
-                <p className="mt-1 text-base leading-relaxed">
-                  Uskoro ćemo vas kontaktirati putem emaila ili telefona koji
-                  ste uneli.
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => {
-                  setBooked(false);
-                  setBookingSummary(null);
-                }}
-                className="text-green-950 hover:text-green-800 font-semibold"
-                aria-label="Zatvori obaveštenje"
-              >
-                ✕
-              </button>
-            </div>
-            <p className="mt-2 text-base leading-relaxed">
-              <span className="font-semibold">Usluga:</span>{" "}
-              <span className="font-medium">{bookingSummary.serviceType}</span>
-            </p>
-            <p className="text-base leading-relaxed">
-              <span className="font-semibold">Termin:</span>{" "}
-              <span className="font-medium">
-                {formatBookingDate(bookingSummary.date)}
-              </span>{" "}
-              u{" "}
-              <span className="font-medium">{bookingSummary.time}</span>
-            </p>
-            {bookingSummary.id && (
-              <p className="text-base leading-relaxed">
-                <span className="font-semibold">Broj rezervacije:</span>{" "}
-                #{bookingSummary.id}
-              </p>
-            )}
-            <p className="mt-2 text-base leading-relaxed">
-              Ako ne dobijete odgovor u roku od 24h, pozovite nas na
-              {" "}
-              <span className="font-semibold">064/286-9648</span>.
-            </p>
-          </div>
-        </div>
-      )}
 
       {error && (
         <div className="fixed z-50 left-4 right-4 bottom-4 sm:left-auto sm:right-6 sm:bottom-6 sm:w-full sm:max-w-md">
