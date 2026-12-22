@@ -207,16 +207,16 @@ export default function AdminPhoneReservationForm({
 
   return (
     <div
-      className="fixed inset-0 z-50 m-0! flex items-center justify-center bg-black/50 sm:p-4"
+      className="fixed inset-x-0 top-14 bottom-0 z-50 m-0! flex items-center justify-center bg-black/50 sm:p-4 min-[924px]:top-15"
       role="dialog"
       aria-modal="true"
       aria-labelledby="phone-booking-title"
     >
       <form
         onSubmit={handleSubmit}
-        className="admin-phone-reservation-form h-dvh w-full max-w-2xl space-y-5 overflow-y-auto overscroll-contain bg-white p-4 pb-[max(1rem,env(safe-area-inset-bottom))] text-gray-900 shadow-2xl dark:bg-slate-900 dark:text-slate-100 sm:my-auto sm:h-auto sm:max-h-[calc(100dvh-2rem)] sm:rounded-2xl sm:border sm:border-gray-200 sm:p-8 dark:sm:border-slate-700"
+        className="admin-phone-reservation-form h-full w-full max-w-2xl space-y-5 overflow-y-auto overscroll-contain bg-white p-4 pb-[max(1rem,env(safe-area-inset-bottom))] text-gray-900 shadow-2xl dark:bg-slate-900 dark:text-slate-100 sm:my-auto sm:h-auto sm:max-h-[calc(100dvh-2rem)] sm:rounded-2xl sm:border sm:border-gray-200 sm:p-8 dark:sm:border-slate-700"
       >
-        <div className="sticky top-0 z-10 -mx-4 -mt-4 flex items-start justify-between gap-4 bg-white px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-4 dark:bg-slate-900 sm:static sm:mx-0 sm:mt-0 sm:bg-transparent sm:p-0 dark:sm:bg-transparent">
+        <div className="-mx-4 -mt-4 flex items-start justify-between gap-4 bg-white px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-4 dark:bg-slate-900 sm:mx-0 sm:mt-0 sm:bg-transparent sm:p-0 dark:sm:bg-transparent">
           <div>
             <h2
               id="phone-booking-title"
@@ -263,6 +263,7 @@ export default function AdminPhoneReservationForm({
             <input
               type="date"
               name="date"
+              lang="sr-Latn-RS"
               value={form.date}
               onChange={handleChange}
               min={getBelgradeDateOffset(0)}
