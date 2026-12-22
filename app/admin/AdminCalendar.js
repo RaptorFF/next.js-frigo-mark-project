@@ -9,6 +9,7 @@ import {
   getReservations,
   updateReservationStatus,
 } from "@/app/_actions/reservations";
+import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import AdminPhoneReservationForm from "./_components/AdminPhoneReservationForm";
 import "react-big-calendar/lib/css/react-big-calendar.css";
 
@@ -80,7 +81,10 @@ export default function AdminCalendar({ reservations: initial }) {
   const [updateError, setUpdateError] = useState("");
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState("");
+  const [realtimeError, setRealtimeError] = useState("");
+  const [refreshError, setRefreshError] = useState("");
   const [addingReservation, setAddingReservation] = useState(false);
+  const [createdReservation, setCreatedReservation] = useState(null);
   const [editingReservation, setEditingReservation] = useState(null);
   const [showCancelled, setShowCancelled] = useState(false);
   const [showMoreDay, setShowMoreDay] = useState(null);
@@ -104,6 +108,79 @@ export default function AdminCalendar({ reservations: initial }) {
     return () =>
       mobileViewport.removeEventListener("change", updateCalendarLayout);
   }, []);
+
+  useEffect(() => {
+    let active = true;
+    let refreshTimeout;
+    const supabase = createSupabaseBrowserClient();
+    const scheduleRefresh = () => {
+      if (!active) return;
+      window.clearTimeout(refreshTimeout);
+      refreshTimeout = window.setTimeout(async () => {
+        try {
+          const refreshedReservations = await getReservations();
+          if (active) {
+            setReservations(refreshedReservations);
+            setRefreshError("");
+          }
+        } catch (error) {
+          console.error("Greška pri automatskom osvežavanju rezervacija:", error);
+          if (active) {
+            setRefreshError(
+              "Rezervacije nije moguće automatski osvežiti. Pokušajte ponovo.",
+            );
+          }
+        }
+      }, 150);
+    };
+
+    const channel = supabase
+      .channel("admin-reservations")
+      .on(
+        "postgres_changes",
+        {
+          event: "*",
+          schema: "frigomark",
+          table: "reservations",
+        },
+        scheduleRefresh,
+      )
+      .subscribe((status, error) => {
+        if (!active) return;
+        if (status === "SUBSCRIBED") {
+          setRealtimeError("");
+          scheduleRefresh();
+        } else if (
+          status === "CHANNEL_ERROR" ||
+          status === "TIMED_OUT" ||
+          status === "CLOSED"
+        ) {
+          console.error(
+            "Greška pri povezivanju sa promenama rezervacija:",
+            error ?? status,
+          );
+          setRealtimeError(
+            "Automatsko osvežavanje nije dostupno. Osvežite ručno.",
+          );
+        }
+      });
+
+    return () => {
+      active = false;
+      window.clearTimeout(refreshTimeout);
+      void supabase.removeChannel(channel);
+    };
+  }, []);
+
+  const handleManualRefresh = async () => {
+    setRefreshError("");
+    try {
+      setReservations(await getReservations());
+    } catch (error) {
+      console.error("Greška pri ručnom osvežavanju rezervacija:", error);
+      setRefreshError("Rezervacije nije moguće osvežiti. Pokušajte ponovo.");
+    }
+  };
 
   const visibleReservations = showCancelled
     ? reservations
@@ -241,13 +318,11 @@ export default function AdminCalendar({ reservations: initial }) {
     const refreshedReservations = await getReservations();
     setReservations(refreshedReservations);
     setAddingReservation(false);
-    if (reservationId) {
-      setSelected(
-        refreshedReservations.find(
-          (reservation) => reservation.id === reservationId,
-        ) ?? null,
-      );
-    }
+    setCreatedReservation(
+      refreshedReservations.find(
+        (reservation) => reservation.id === reservationId,
+      ) ?? null,
+    );
   };
 
   const handleReservationEdited = async (reservationId) => {
@@ -279,12 +354,60 @@ export default function AdminCalendar({ reservations: initial }) {
       <div className="flex justify-end">
         <button
           type="button"
-          onClick={() => setAddingReservation(true)}
+          onClick={() => {
+            setCreatedReservation(null);
+            setAddingReservation(true);
+          }}
           className="w-full cursor-pointer rounded-lg bg-blue-600 px-5 py-3 font-bold text-white shadow-sm transition hover:bg-blue-700 sm:w-auto"
         >
           + Unesi telefonsku rezervaciju
         </button>
       </div>
+
+      {createdReservation && (
+        <div
+          role="status"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-900 dark:border-green-800 dark:bg-green-950 dark:text-green-100"
+        >
+          <span>Rezervacija je uspešno sačuvana.</span>
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => {
+                setSelected(createdReservation);
+                setCreatedReservation(null);
+              }}
+              className="cursor-pointer font-semibold underline underline-offset-2"
+            >
+              Prikaži detalje
+            </button>
+            <button
+              type="button"
+              onClick={() => setCreatedReservation(null)}
+              className="cursor-pointer text-green-800 dark:text-green-200"
+              aria-label="Zatvori obaveštenje"
+            >
+              ×
+            </button>
+          </div>
+        </div>
+      )}
+
+      {(realtimeError || refreshError) && (
+        <div
+          role="alert"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-100"
+        >
+          <span>{refreshError || realtimeError}</span>
+          <button
+            type="button"
+            onClick={handleManualRefresh}
+            className="cursor-pointer font-semibold underline underline-offset-2"
+          >
+            Osveži rezervacije
+          </button>
+        </div>
+      )}
 
       {addingReservation && (
         <AdminPhoneReservationForm
