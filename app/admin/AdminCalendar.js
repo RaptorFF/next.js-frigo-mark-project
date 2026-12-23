@@ -519,7 +519,7 @@ export default function AdminCalendar({ reservations: initial }) {
             Kliknite na vrstu usluge da pokrenete pretragu.
           </p>
         </div>
-        <div className="flex flex-wrap gap-3">
+        <div className="grid grid-cols-2 gap-3 sm:flex sm:flex-wrap">
           {Object.entries(SERVICE_LABELS).map(([key, label]) => (
             <button
               key={key}
@@ -527,14 +527,14 @@ export default function AdminCalendar({ reservations: initial }) {
               aria-pressed={availabilitySearch?.serviceType === key}
               disabled={availabilitySearch?.status === "loading"}
               onClick={() => handleFindFirstAvailability(key)}
-              className={`inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-xl border-2 border-white/80 px-3.5 py-2 text-sm font-semibold text-white shadow-sm transition-all duration-150 hover:-translate-y-0.5 hover:brightness-110 hover:shadow-md active:translate-y-0 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:cursor-wait disabled:opacity-70 disabled:hover:translate-y-0 disabled:hover:shadow-sm ${
+              className={`inline-flex min-h-10 w-full cursor-pointer items-center justify-between gap-2 rounded-xl border-2 border-white/80 px-3.5 py-2 text-left text-sm font-semibold text-white shadow-sm transition-all duration-150 hover:-translate-y-0.5 hover:brightness-110 hover:shadow-md active:translate-y-0 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:cursor-wait disabled:opacity-70 disabled:hover:translate-y-0 disabled:hover:shadow-sm sm:w-auto sm:justify-start sm:text-left ${
                 availabilitySearch?.serviceType === key
                   ? "ring-2 ring-gray-900 ring-offset-2 dark:ring-cyan-200 dark:ring-offset-slate-900 dark:shadow-[0_0_20px_rgba(34,211,238,0.9)]"
                   : ""
               }`}
               style={{ backgroundColor: SERVICE_COLORS[key] }}
             >
-              {label}
+              <span className="min-w-0 flex-1">{label}</span>
               <svg
                 aria-hidden="true"
                 viewBox="0 0 20 20"
