@@ -14,11 +14,13 @@ export default async function AdminProductsPage() {
     .select(
       "id, category, brand, description, price, product_images(id, image_path, sort_order)",
     )
+    .order("sort_order", { ascending: true })
     .order("sort_order", {
       ascending: true,
       foreignTable: "product_images",
     })
-    .order("created_at", { ascending: true });
+    .order("created_at", { ascending: true })
+    .order("id", { ascending: true });
 
   if (error) {
     console.error("Greška pri učitavanju kataloga za admina:", {

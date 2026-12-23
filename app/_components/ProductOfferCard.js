@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { FaChevronLeft, FaChevronRight } from "react-icons/fa";
 import { useEffect, useRef, useState } from "react";
 
 export default function ProductOfferCard({ product, images, isLcpProduct }) {
@@ -9,6 +10,8 @@ export default function ProductOfferCard({ product, images, isLcpProduct }) {
   const [activeImageIndex, setActiveImageIndex] = useState(0);
   const [imageOpen, setImageOpen] = useState(false);
   const dialogRef = useRef(null);
+  const previousScrollPosition = useRef(null);
+  const shouldRestoreScrollPosition = useRef(false);
   const hasLongDescription = product.description.length > 160;
   const descriptionId = `product-description-${product.id}`;
   const activeImage = images[activeImageIndex];
@@ -23,6 +26,37 @@ export default function ProductOfferCard({ product, images, isLcpProduct }) {
       dialog.close();
     }
   }, [imageOpen]);
+
+  useEffect(() => {
+    if (expanded || !shouldRestoreScrollPosition.current) return;
+
+    shouldRestoreScrollPosition.current = false;
+    const scrollPosition = previousScrollPosition.current;
+    if (scrollPosition === null) return;
+
+    const frameId = window.requestAnimationFrame(() => {
+      const reduceMotion = window.matchMedia(
+        "(prefers-reduced-motion: reduce)",
+      ).matches;
+      window.scrollTo({
+        top: scrollPosition,
+        behavior: reduceMotion ? "auto" : "smooth",
+      });
+    });
+
+    return () => window.cancelAnimationFrame(frameId);
+  }, [expanded]);
+
+  const toggleDescription = () => {
+    if (!expanded) {
+      previousScrollPosition.current = window.scrollY;
+      setExpanded(true);
+      return;
+    }
+
+    shouldRestoreScrollPosition.current = true;
+    setExpanded(false);
+  };
 
   const changeImage = (direction) => {
     setActiveImageIndex(
@@ -58,17 +92,17 @@ export default function ProductOfferCard({ product, images, isLcpProduct }) {
                 type="button"
                 aria-label="Prethodna slika"
                 onClick={() => changeImage(-1)}
-                className="absolute left-3 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-slate-950/70 text-2xl text-white transition hover:bg-slate-950"
+                className="absolute left-3 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-slate-950/70 text-white transition hover:bg-slate-950"
               >
-                <span aria-hidden="true">‹</span>
+                <FaChevronLeft aria-hidden="true" className="h-4 w-4" />
               </button>
               <button
                 type="button"
                 aria-label="Sledeća slika"
                 onClick={() => changeImage(1)}
-                className="absolute right-3 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-slate-950/70 text-2xl text-white transition hover:bg-slate-950"
+                className="absolute right-3 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-slate-950/70 text-white transition hover:bg-slate-950"
               >
-                <span aria-hidden="true">›</span>
+                <FaChevronRight aria-hidden="true" className="h-4 w-4" />
               </button>
               <span
                 aria-live="polite"
@@ -106,7 +140,7 @@ export default function ProductOfferCard({ product, images, isLcpProduct }) {
               type="button"
               aria-expanded={expanded}
               aria-controls={descriptionId}
-              onClick={() => setExpanded((current) => !current)}
+              onClick={toggleDescription}
               className="mt-2 font-semibold text-blue-700 hover:underline dark:text-sky-300"
             >
               {expanded ? "Prikaži manje" : "Proširi opis"}
@@ -133,7 +167,7 @@ export default function ProductOfferCard({ product, images, isLcpProduct }) {
           onClick={(event) => {
             if (event.target === event.currentTarget) setImageOpen(false);
           }}
-          className="w-[90vw] max-w-5xl rounded-xl border border-white/10 bg-slate-950 p-3 text-white shadow-2xl backdrop:bg-black/80"
+          className="w-[90vw] max-w-5xl rounded-xl border border-slate-200 bg-white p-3 text-slate-900 shadow-2xl backdrop:bg-black/50 dark:border-white/10 dark:bg-slate-950 dark:text-white dark:backdrop:bg-black/80"
         >
           <div className="mb-3 flex items-center justify-between gap-4">
             <p className="font-semibold">
@@ -144,7 +178,7 @@ export default function ProductOfferCard({ product, images, isLcpProduct }) {
             <button
               type="button"
               onClick={() => setImageOpen(false)}
-              className="flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-2xl hover:bg-white/20"
+              className="flex h-10 w-10 items-center justify-center rounded-full bg-slate-100 text-2xl text-slate-700 hover:bg-slate-200 dark:bg-white/10 dark:text-white dark:hover:bg-white/20"
               aria-label="Zatvori uvećanu sliku"
             >
               <span aria-hidden="true">×</span>
@@ -166,17 +200,17 @@ export default function ProductOfferCard({ product, images, isLcpProduct }) {
                   type="button"
                   aria-label="Prethodna slika"
                   onClick={() => changeImage(-1)}
-                  className="absolute left-2 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-black/70 text-2xl text-white hover:bg-black"
+                  className="absolute left-2 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-black/70 text-white hover:bg-black"
                 >
-                  <span aria-hidden="true">‹</span>
+                  <FaChevronLeft aria-hidden="true" className="h-4 w-4" />
                 </button>
                 <button
                   type="button"
                   aria-label="Sledeća slika"
                   onClick={() => changeImage(1)}
-                  className="absolute right-2 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-black/70 text-2xl text-white hover:bg-black"
+                  className="absolute right-2 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-black/70 text-white hover:bg-black"
                 >
-                  <span aria-hidden="true">›</span>
+                  <FaChevronRight aria-hidden="true" className="h-4 w-4" />
                 </button>
               </>
             )}

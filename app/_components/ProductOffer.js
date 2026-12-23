@@ -14,7 +14,8 @@ export default async function ProductOffer() {
       ascending: true,
       foreignTable: "product_images",
     })
-    .order("created_at", { ascending: true });
+    .order("created_at", { ascending: true })
+    .order("id", { ascending: true });
 
   if (error) {
     console.error("Greška pri učitavanju ponude proizvoda:", {
@@ -46,7 +47,7 @@ export default async function ProductOffer() {
           </p>
         </div>
 
-        <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid items-start gap-8 md:grid-cols-2 lg:grid-cols-3">
           {(products ?? []).map((product, index) => {
             const images = (product.product_images ?? []).map(
               (image) => ({
