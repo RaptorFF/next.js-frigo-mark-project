@@ -31,6 +31,12 @@ export default async function AdminPage() {
             >
               Uredi cenovnik
             </a>
+            <a
+              href="/admin/products"
+              className="text-sm text-blue-600 dark:text-sky-300 hover:underline"
+            >
+              Uredi katalog proizvoda
+            </a>
             <AdminSignOutButton />
           </div>
         </div>
