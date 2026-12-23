@@ -36,7 +36,7 @@ export default function Header({ isAdmin }) {
         ? "bg-white/20 text-white"
         : "text-white hover:bg-white/15"
   } ${
-    isCompact ? "px-2.5 py-1.5 xl:px-3" : "px-3 py-2 xl:px-4"
+    isCompact ? "px-2.5 py-1.5 xl:px-2.5" : "px-3 py-2 xl:px-3"
   }`;
   const dropdownItemClass = (active) => `block rounded-lg px-4 py-2.5 transition-colors focus-visible:outline-2 focus-visible:outline-blue-400 ${
     active
@@ -124,7 +124,7 @@ export default function Header({ isAdmin }) {
           {/* Desktop Navigation */}
           <nav
             className={`hidden min-[924px]:flex ml-auto items-center space-x-0.5 xl:space-x-1 font-medium transition-all duration-500 ${
-              isCompact ? "text-sm xl:text-base" : "text-base xl:text-lg"
+              isCompact ? "text-sm xl:text-base" : "text-base"
             }`}
           >
             <Link href="/about" className={navItemClass(pathname === "/about")} aria-current={pathname === "/about" ? "page" : undefined}>
