@@ -271,19 +271,18 @@ export async function getFirstAvailableTime(serviceType) {
     };
   }
 
-  const { supabase, authorized } = await getAdminAccess();
-  if (!authorized) {
-    return {
-      success: false,
-      error: "Prijavite se kao admin da biste proverili slobodan termin.",
-    };
-  }
-
+  const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase.rpc("get_first_available_time", {
     p_service_key: serviceType,
   });
 
   if (error) {
+    if (error.code === "42501") {
+      return {
+        success: false,
+        error: "Prijavite se kao admin da biste proverili slobodan termin.",
+      };
+    }
     console.error("Greška pri traženju prvog slobodnog termina:", error);
     return {
       success: false,

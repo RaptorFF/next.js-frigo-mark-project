@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   createAdminReservation,
   getAvailableTimes,
@@ -47,8 +47,20 @@ function getBelgradeDateOffset(days) {
   return date.toISOString().slice(0, 10);
 }
 
-function getReservationForm(reservation, initialDate) {
-  if (!reservation) return { ...EMPTY_FORM, date: initialDate };
+function getReservationForm(
+  reservation,
+  initialDate,
+  initialServiceType,
+  initialTime,
+) {
+  if (!reservation) {
+    return {
+      ...EMPTY_FORM,
+      serviceType: initialServiceType,
+      date: initialDate,
+      time: initialTime,
+    };
+  }
 
   const dateParts = new Intl.DateTimeFormat("en-CA", {
     timeZone: "Europe/Belgrade",
@@ -90,12 +102,30 @@ export default function AdminPhoneReservationForm({
   onCreated,
   reservation = null,
   initialDate = "",
+  initialServiceType = "",
+  initialTime = "",
 }) {
   const [form, setForm] = useState(() =>
-    getReservationForm(reservation, initialDate),
+    getReservationForm(
+      reservation,
+      initialDate,
+      initialServiceType,
+      initialTime,
+    ),
+  );
+  const initialSelection = useRef(
+    initialServiceType && initialDate && initialTime
+      ? {
+          serviceType: initialServiceType,
+          date: initialDate,
+          time: initialTime,
+        }
+      : null,
   );
   const [availableTimes, setAvailableTimes] = useState([]);
-  const [availabilityLoading, setAvailabilityLoading] = useState(false);
+  const [availabilityLoading, setAvailabilityLoading] = useState(
+    Boolean(initialServiceType && initialDate),
+  );
   const [availabilityError, setAvailabilityError] = useState("");
   const [availabilityRefresh, setAvailabilityRefresh] = useState(0);
   const [submitting, setSubmitting] = useState(false);
@@ -120,6 +150,31 @@ export default function AdminPhoneReservationForm({
         if (!active) return;
         if (result.success) {
           setAvailableTimes(result.times);
+          const selectedSlot = initialSelection.current;
+          if (
+            selectedSlot?.serviceType === form.serviceType &&
+            selectedSlot.date === form.date
+          ) {
+            initialSelection.current = null;
+            if (
+              !result.times.some(
+                (slot) =>
+                  slot.time === selectedSlot.time &&
+                  slot.status === "available",
+              )
+            ) {
+              setForm((previous) =>
+                previous.time === selectedSlot.time
+                  ? { ...previous, time: "" }
+                  : previous,
+              );
+              setAvailabilityError(
+                "Izabrani termin više nije slobodan. Izaberite drugi.",
+              );
+              return;
+            }
+          }
+          setAvailabilityError("");
         } else {
           setAvailabilityError(result.error);
         }
@@ -154,6 +209,7 @@ export default function AdminPhoneReservationForm({
     }));
 
     if (name === "serviceType" || name === "date") {
+      initialSelection.current = null;
       setAvailableTimes([]);
       setAvailabilityError("");
       setAvailabilityLoading(Boolean(nextService && nextDate));
