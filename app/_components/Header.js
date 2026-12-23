@@ -7,7 +7,7 @@ import { usePathname } from "next/navigation";
 import ThemeToggle from "./ThemeToggle";
 import ScrollToTopLink from "./ScrollToTopLink";
 
-export default function Header() {
+export default function Header({ isAdmin }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isTop, setIsTop] = useState(true);
   const [servicesDropdownOpen, setServicesDropdownOpen] = useState(false);
@@ -199,6 +199,11 @@ export default function Header() {
             <Link href="/contact" className={navItemClass(pathname === "/contact")} aria-current={pathname === "/contact" ? "page" : undefined}>
               Kontakt
             </Link>
+            {isAdmin && (
+              <Link href="/admin" className={navItemClass(pathname.startsWith("/admin"))} aria-current={pathname.startsWith("/admin") ? "page" : undefined}>
+                Admin panel
+              </Link>
+            )}
           </nav>
 
           <div className="flex items-center gap-2 min-[924px]:ml-2">
@@ -345,6 +350,18 @@ export default function Header() {
             >
               Kontakt
             </Link>
+            {isAdmin && (
+              <Link
+                href="/admin"
+                className={mobileItemClass(pathname.startsWith("/admin"))}
+                aria-current={pathname.startsWith("/admin") ? "page" : undefined}
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                }}
+              >
+                Admin panel
+              </Link>
+            )}
           </nav>
         )}
       </div>
