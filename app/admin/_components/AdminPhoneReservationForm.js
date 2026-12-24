@@ -6,6 +6,7 @@ import {
   getAvailableTimes,
   updateAdminReservation,
 } from "@/app/_actions/reservations";
+import LocalizedDateInput from "@/app/_components/LocalizedDateInput";
 
 const EMPTY_FORM = {
   serviceType: "",
@@ -317,20 +318,19 @@ export default function AdminPhoneReservationForm({
               ))}
             </select>
           </label>
-          <label className="flex flex-col gap-3 text-sm font-semibold text-gray-700 dark:text-slate-200">
-            Datum *
-            <input
-              type="date"
+          <div className="flex flex-col gap-3 text-sm font-semibold text-gray-700 dark:text-slate-200">
+            <label htmlFor="admin-phone-reservation-date">Datum *</label>
+            <LocalizedDateInput
+              id="admin-phone-reservation-date"
               name="date"
-              lang="sr-Latn-RS"
               value={form.date}
               onChange={handleChange}
               min={getBelgradeDateOffset(0)}
               max={getBelgradeDateOffset(90)}
               required
-              className="w-full rounded-lg border border-gray-300 px-4 py-3 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100"
+              className="rounded-lg border border-gray-300 px-4 py-3 text-gray-700 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100"
             />
-          </label>
+          </div>
           <label className="flex flex-col gap-3 text-sm font-semibold text-gray-700 dark:text-slate-200">
             Slobodan termin *
             <select

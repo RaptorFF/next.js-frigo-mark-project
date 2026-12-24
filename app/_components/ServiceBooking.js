@@ -7,6 +7,9 @@ import {
   getPublicFirstAvailableTime,
   submitReservation,
 } from "@/app/_actions/reservations";
+import LocalizedDateInput, {
+  formatDateForDisplay,
+} from "@/app/_components/LocalizedDateInput";
 
 const EMPTY_FORM = {
   serviceType: "",
@@ -28,13 +31,6 @@ const SERVICE_LABELS = {
   thermostat: "Instalacija termostata",
   emergency: "Hitna usluga",
 };
-
-function formatBookingDate(value) {
-  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value ?? "");
-  if (!match) return value;
-
-  return `${match[3]}.${match[2]}.${match[1]}.`;
-}
 
 function normalizePayload(data) {
   return {
@@ -312,7 +308,7 @@ export default function ServiceBooking() {
               </p>
               <p>
                 <span className="font-semibold">Termin:</span>{" "}
-                {formatBookingDate(bookingSummary.date)} u {bookingSummary.time}
+                {formatDateForDisplay(bookingSummary.date)} u {bookingSummary.time}
               </p>
               {bookingSummary.id && (
                 <p>
@@ -389,7 +385,7 @@ export default function ServiceBooking() {
                           role="status"
                           className="mt-1 text-lg font-bold text-gray-900 dark:text-slate-100"
                         >
-                          {formatBookingDate(firstAvailableTime.date)} u{" "}
+                          {formatDateForDisplay(firstAvailableTime.date)} u{" "}
                           {firstAvailableTime.time}
                         </p>
                         <button
@@ -421,18 +417,21 @@ export default function ServiceBooking() {
               )}
             </div>
             <div>
-              <label className="block text-gray-700 font-semibold mb-3">
+              <label
+                htmlFor="service-booking-date"
+                className="block text-gray-700 font-semibold"
+              >
                 Preferirani datum *
               </label>
-              <input
-                type="date"
+              <LocalizedDateInput
+                id="service-booking-date"
                 name="date"
                 value={bookingData.date}
                 onChange={handleChange}
                 min={getBelgradeDateOffset(0)}
                 max={getBelgradeDateOffset(90)}
                 required
-                className="w-full px-5 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-blue-600 transition"
+                className="mt-3 rounded-lg border border-gray-300 px-5 py-3 text-gray-700 transition focus-within:border-blue-600 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100"
               />
             </div>
           </div>

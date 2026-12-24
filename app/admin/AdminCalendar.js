@@ -70,6 +70,22 @@ const DESKTOP_CALENDAR_VIEWS = ["month", "week", "day", "agenda"];
 const MOBILE_CALENDAR_VIEWS = ["month", "day", "agenda"];
 const PHONE_RESERVATION_HISTORY_KEY = "__adminPhoneReservation";
 
+const reservationDateFormatter = new Intl.DateTimeFormat("sr-Latn-RS", {
+  timeZone: "Europe/Belgrade",
+  day: "2-digit",
+  month: "2-digit",
+  year: "numeric",
+});
+
+function formatReservationDate(value) {
+  const parts = reservationDateFormatter.formatToParts(new Date(value));
+  const day = parts.find((part) => part.type === "day").value;
+  const month = parts.find((part) => part.type === "month").value;
+  const year = parts.find((part) => part.type === "year").value;
+
+  return `${day}.${month}.${year}.`;
+}
+
 function eventStyleGetter(event) {
   const color = SERVICE_COLORS[event.resource.service_type] ?? "#6b7280";
   return {
@@ -907,9 +923,7 @@ export default function AdminCalendar({ reservations: initial }) {
               <div>
                 <p className="text-gray-500 font-medium">Datum</p>
                 <p className="font-semibold">
-                  {new Date(selected.starts_at).toLocaleDateString("sr-RS", {
-                    timeZone: "Europe/Belgrade",
-                  })}
+                  {formatReservationDate(selected.starts_at)}
                 </p>
               </div>
               <div>
@@ -1042,9 +1056,7 @@ export default function AdminCalendar({ reservations: initial }) {
                     </span>
                   </td>
                   <td className="px-4 py-3">
-                    {new Date(r.starts_at).toLocaleDateString("sr-RS", {
-                      timeZone: "Europe/Belgrade",
-                    })}
+                    {formatReservationDate(r.starts_at)}
                   </td>
                   <td className="px-4 py-3">
                     {new Date(r.starts_at).toLocaleTimeString("sr-RS", {
