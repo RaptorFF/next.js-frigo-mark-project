@@ -87,7 +87,11 @@ export default function Header({ isAdmin }) {
       <div className="relative z-10 mx-auto">
         <div
           className={`flex justify-between items-center px-3 min-[390px]:px-4 min-[924px]:px-8 transition-all duration-500 ${
-            isCompact ? "h-14 min-[924px]:h-15" : "h-20"
+            isCompact
+              ? "h-13 min-[924px]:h-14"
+              : shouldUseSolidHeader
+                ? "h-20"
+                : "h-19"
           }`}
         >
           {/* Logo */}
