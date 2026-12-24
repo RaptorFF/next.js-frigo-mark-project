@@ -92,7 +92,7 @@ export default function Header({ isAdmin }) {
         >
           {/* Logo */}
           <LogoLink
-            href={pathname === "/" ? "#top" : "/"}
+            href={pathname === "/" ? "#top" : "/#top"}
             className="flex items-center gap-1 min-[390px]:gap-2 min-[924px]:gap-3 hover:opacity-90 transition-all duration-500"
           >
             <Image
