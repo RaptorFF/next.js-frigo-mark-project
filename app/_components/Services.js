@@ -1,6 +1,3 @@
-"use client";
-
-import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { FaWrench } from "react-icons/fa";
@@ -15,59 +12,28 @@ const serviceBackgrounds = [
 ];
 
 export default function Services() {
-  const sectionRef = useRef(null);
-  const [isVisible, setIsVisible] = useState(false);
-
-  useEffect(() => {
-    const section = sectionRef.current;
-
-    if (!section) return;
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry.isIntersecting) return;
-
-        setIsVisible(true);
-        observer.disconnect();
-      },
-      {
-        threshold: 0,
-      },
-    );
-
-    observer.observe(section);
-
-    return () => observer.disconnect();
-  }, []);
-
   return (
     <section
       id="services"
-      ref={sectionRef}
-      className="section-container scroll-mt-24 flex flex-col items-center"
+      className="section-container scroll-mt-24"
     >
       <div className="max-w-7xl mx-auto px-6 sm:px-8 lg:px-10">
-        <div className="text-center mb-20">
+        <div className="text-center mb-14">
           <h2 className="text-4xl md:text-5xl font-bold text-slate-900 dark:text-white mb-6 tracking-tight">
             Naše usluge
           </h2>
-          <p className="text-lg text-slate-600 dark:text-slate-300 mx-auto leading-relaxed text-center py-4">
+          <p className="text-lg text-slate-600 dark:text-slate-300 mx-auto leading-relaxed py-2">
             Sveobuhvatna HVAC rešenja prilagođena vašim potrebama
           </p>
         </div>
 
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-10">
+        <div className="grid items-start gap-8 md:grid-cols-2 lg:grid-cols-3">
           {services.map((service, idx) => (
-            <div
+            <article
               key={service.id}
-              className={`bg-white dark:bg-slate-900/95 rounded-xl overflow-hidden shadow-xl border border-blue-100 dark:border-blue-200/15 min-h-130 flex flex-col transform transition-all duration-1000 ease-out hover:-translate-y-2 hover:shadow-blue-950/50 ${
-                isVisible
-                  ? "translate-y-0 opacity-100"
-                  : "translate-y-8 opacity-0"
-              }`}
-              style={{ transitionDelay: `${idx * 280}ms` }}
+              className="flex min-h-130 flex-col overflow-hidden rounded-xl border border-blue-100 bg-white shadow-xl transition duration-300 hover:-translate-y-1 hover:shadow-blue-950/50 dark:border-blue-200/15 dark:bg-slate-900/95"
             >
-              <div className="relative w-full" style={{ height: "220px" }}>
+              <div className="group relative h-55 w-full">
                 <Image
                   src={serviceBackgrounds[idx % serviceBackgrounds.length]}
                   alt=""
@@ -88,7 +54,7 @@ export default function Services() {
                   </div>
                 </div>
               </div>
-              <div className="p-8 md:p-10 md:pt-8 basis-[60%] flex flex-col">
+              <div className="flex basis-[60%] flex-1 flex-col p-8 md:p-10 md:pt-8">
                 <h3 className="text-2xl font-bold text-slate-900 dark:text-white mb-4 leading-tight">
                   {service.title}
                 </h3>
@@ -120,7 +86,7 @@ export default function Services() {
                   Saznajte više
                 </Link>
               </div>
-            </div>
+            </article>
           ))}
         </div>
       </div>
