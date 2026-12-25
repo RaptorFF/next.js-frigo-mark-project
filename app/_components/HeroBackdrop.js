@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
-import Image from "next/image";
 import { usePathname } from "next/navigation";
 
 export default function HeroBackdrop() {
@@ -21,7 +20,6 @@ export default function HeroBackdrop() {
   const desktopRef = useRef(isDesktop);
   const pathname = usePathname();
   const videoSource = `/video/AirFlow1_${theme === "dark" ? "night" : "day"}.mp4`;
-  const imageSource = `/images/Livingroom_mobile_${theme === "dark" ? "night" : "day"}.jpg`;
   const isVideoReady = readyVideoSource === videoSource;
 
   useEffect(() => {
@@ -100,7 +98,7 @@ export default function HeroBackdrop() {
       aria-hidden="true"
       className="pointer-events-none absolute inset-0 z-0 transition-opacity duration-500 opacity-100"
     >
-      {isDesktop ? (
+      {isDesktop && (
         <video
           key={videoSource}
           ref={videoRef}
@@ -117,15 +115,6 @@ export default function HeroBackdrop() {
           className={`absolute inset-0 h-full w-full object-cover object-[38%_center] md:object-center transition-all duration-500 ${
             isVideoReady ? "blur-0 scale-100" : "blur-md scale-105"
           }`}
-        />
-      ) : (
-        <Image
-          src={imageSource}
-          alt=""
-          fill
-          priority
-          sizes="(max-width: 767px) 100vw, 0px"
-          className="object-cover landscape:object-top"
         />
       )}
 
