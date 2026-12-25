@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { FaChevronLeft, FaChevronRight } from "react-icons/fa";
+import { FaChevronLeft, FaChevronRight, FaTimes } from "react-icons/fa";
 import { useEffect, useRef, useState } from "react";
 
 export default function ProductOfferCard({ product, images, isLcpProduct }) {
@@ -167,7 +167,7 @@ export default function ProductOfferCard({ product, images, isLcpProduct }) {
           onClick={(event) => {
             if (event.target === event.currentTarget) setImageOpen(false);
           }}
-          className="w-[90vw] max-w-5xl rounded-xl border border-slate-200 bg-white p-3 text-slate-900 shadow-2xl backdrop:bg-black/50 dark:border-white/10 dark:bg-slate-950 dark:text-white dark:backdrop:bg-black/80"
+          className="fixed left-1/2 top-1/2 m-0 w-[90vw] max-w-5xl -translate-x-1/2 -translate-y-1/2 rounded-xl border border-slate-200 bg-white p-3 text-slate-900 shadow-2xl backdrop:bg-black/50 dark:border-white/10 dark:bg-slate-950 dark:text-white dark:backdrop:bg-black/80"
         >
           <div className="mb-3 flex items-center justify-between gap-4">
             <p className="font-semibold">
@@ -178,10 +178,10 @@ export default function ProductOfferCard({ product, images, isLcpProduct }) {
             <button
               type="button"
               onClick={() => setImageOpen(false)}
-              className="flex h-10 w-10 items-center justify-center rounded-full bg-slate-100 text-2xl text-slate-700 hover:bg-slate-200 dark:bg-white/10 dark:text-white dark:hover:bg-white/20"
+              className="flex h-10 w-10 items-center justify-center rounded-full bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-white/10 dark:text-white dark:hover:bg-white/20"
               aria-label="Zatvori uvećanu sliku"
             >
-              <span aria-hidden="true">×</span>
+              <FaTimes aria-hidden="true" className="h-4 w-4" />
             </button>
           </div>
           <div className="relative flex h-[70vh] min-h-60 max-h-200 items-center justify-center">
