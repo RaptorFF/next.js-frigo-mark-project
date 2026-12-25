@@ -1,4 +1,3 @@
-import { Suspense } from "react";
 import "./_styles/globals.css";
 import "./_styles/theme-pages.css";
 import Header from "./_components/Header";
@@ -23,9 +22,7 @@ export default async function RootLayout({ children }) {
         <ThemeInitializer />
         <ScrollToTop />
         <Header isAdmin={authorized} />
-        <Suspense fallback={<main className="" />}>
-          <main className="relative z-10">{children}</main>
-        </Suspense>
+        <main className="relative z-10">{children}</main>
         <Footer />
       </body>
     </html>
