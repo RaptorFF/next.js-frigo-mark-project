@@ -196,6 +196,7 @@ h6 {
   .hero-image {
     display: block;
     background-image: url("/images/image_day.webp");
+    background-position: center;
   }
 
   [data-theme="dark"] .hero-image {
@@ -203,14 +204,15 @@ h6 {
   }
 
   .hero-content {
+    justify-content: flex-start;
     min-height: 100svh;
-    padding: 5.5rem max(1.5rem, env(safe-area-inset-right)) 1rem max(1.5rem, env(safe-area-inset-left));
+    padding: 6rem max(1.5rem, env(safe-area-inset-right)) 1rem max(1.5rem, env(safe-area-inset-left));
     translate: none;
   }
 
   .hero-title {
-    font-size: clamp(1.75rem, 4vw, 2.25rem);
-    line-height: 1.1;
+    font-size: clamp(1.5rem, 4vw, 2.25rem);
+    line-height: 1.05;
     margin-bottom: 0.5rem;
   }
 
