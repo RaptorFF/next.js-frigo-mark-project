@@ -5,7 +5,7 @@ import { BLUR_DATA_URL } from "@/app/_data/media";
 import { useInfiniteMarquee } from "@/app/_hooks/useInfiniteMarquee";
 
 export default function Brendovi() {
-  const { isDragging, trackRef, marqueeHandlers } = useInfiniteMarquee({
+  const { isDragging, marqueeRef, trackRef, marqueeHandlers } = useInfiniteMarquee({
     desktopDuration: 30000,
     mobileDuration: 40000,
   });
@@ -33,6 +33,7 @@ export default function Brendovi() {
           Brendovi koje održavamo i ugrađujemo
         </h2>
         <div
+          ref={marqueeRef}
           className={`relative w-full overflow-hidden marquee-fade touch-pan-y select-none ${
             isDragging ? "cursor-grabbing" : "cursor-grab"
           }`}

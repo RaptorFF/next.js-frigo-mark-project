@@ -4,7 +4,7 @@ import { testimonials } from "@/app/_data/testimonials";
 import { useInfiniteMarquee } from "@/app/_hooks/useInfiniteMarquee";
 
 export default function Testimonials() {
-  const { isDragging, trackRef, marqueeHandlers } = useInfiniteMarquee({
+  const { isDragging, marqueeRef, trackRef, marqueeHandlers } = useInfiniteMarquee({
     desktopDuration: 38000,
     mobileDuration: 50000,
   });
@@ -28,6 +28,7 @@ export default function Testimonials() {
         </div>
 
         <div
+          ref={marqueeRef}
           className={`overflow-hidden relative mx-auto w-full max-w-full marquee-fade touch-pan-y select-none ${
             isDragging ? "cursor-grabbing" : "cursor-grab"
           }`}

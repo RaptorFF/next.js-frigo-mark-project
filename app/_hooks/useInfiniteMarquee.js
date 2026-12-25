@@ -7,6 +7,7 @@ const MOBILE_DRAG_SENSITIVITY = 2.1;
 const WHEEL_SENSITIVITY = 1.4;
 
 export function useInfiniteMarquee({ desktopDuration, mobileDuration }) {
+  const marqueeRef = useRef(null);
   const trackRef = useRef(null);
   const animationFrameRef = useRef(null);
   const lastTimestampRef = useRef(0);
@@ -117,7 +118,7 @@ export function useInfiniteMarquee({ desktopDuration, mobileDuration }) {
         Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
       if (!scrollDelta) return;
 
-      e.preventDefault();
+      if (e.cancelable) e.preventDefault();
       offsetRef.current = normalizeOffset(
         offsetRef.current + scrollDelta * WHEEL_SENSITIVITY,
       );
@@ -126,6 +127,14 @@ export function useInfiniteMarquee({ desktopDuration, mobileDuration }) {
     },
     [applyTransform, normalizeOffset],
   );
+
+  useEffect(() => {
+    const marquee = marqueeRef.current;
+    if (!marquee) return;
+
+    marquee.addEventListener("wheel", handleWheel, { passive: false });
+    return () => marquee.removeEventListener("wheel", handleWheel);
+  }, [handleWheel]);
 
   const stopDragging = useCallback((e) => {
     dragStateRef.current.isDragging = false;
@@ -136,6 +145,7 @@ export function useInfiniteMarquee({ desktopDuration, mobileDuration }) {
 
   return {
     isDragging,
+    marqueeRef,
     trackRef,
     marqueeHandlers: {
       onPointerDown: handlePointerDown,
@@ -143,7 +153,6 @@ export function useInfiniteMarquee({ desktopDuration, mobileDuration }) {
       onPointerUp: stopDragging,
       onPointerCancel: stopDragging,
       onPointerLeave: stopDragging,
-      onWheel: handleWheel,
     },
   };
 }
