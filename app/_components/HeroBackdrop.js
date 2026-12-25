@@ -122,8 +122,8 @@ export default function HeroBackdrop() {
           onLoadedData={markVideoReady}
           onCanPlay={markVideoReady}
           onPlaying={markVideoReady}
-          className={`absolute inset-0 h-full w-full object-cover object-[38%_center] md:object-center transition-all duration-500 ${
-            isVideoReady ? "blur-0 scale-100" : "blur-md scale-105"
+          className={`absolute inset-0 h-full w-full object-cover object-[38%_center] md:object-top transition-all duration-500 ${
+            isVideoReady ? "blur-0" : "blur-md"
           }`}
         />
       )}

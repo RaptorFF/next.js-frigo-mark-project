@@ -196,7 +196,7 @@ h6 {
   .hero-image {
     display: block;
     background-image: url("/images/image_day.webp");
-    background-position: center;
+    background-position: center top;
   }
 
   [data-theme="dark"] .hero-image {
@@ -205,7 +205,7 @@ h6 {
 
   .hero-content {
     justify-content: flex-start;
-    min-height: 100svh;
+    min-height: 100dvh;
     padding: 6rem max(1.5rem, env(safe-area-inset-right)) 1rem max(1.5rem, env(safe-area-inset-left));
     translate: none;
   }

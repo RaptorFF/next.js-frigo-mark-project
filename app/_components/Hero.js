@@ -15,13 +15,13 @@ export default function Hero() {
     "bg-linear-to-b from-slate-100 via-slate-300 to-slate-500 bg-clip-text text-transparent";
 
   return (
-    <section className="hero relative isolate z-10 w-full min-h-svh md:min-h-screen overflow-hidden bg-transparent">
+    <section className="hero relative isolate z-10 w-full min-h-dvh overflow-hidden bg-transparent">
       <div
         aria-hidden="true"
         className="hero-image pointer-events-none absolute inset-0 bg-[url('/images/Livingroom_mobile_day.webp')] bg-cover bg-center landscape:bg-top dark:bg-[url('/images/Livingroom_mobile_night.webp')] md:hidden"
       />
       <HeroBackdrop />
-      <div className="hero-content relative z-10 flex min-h-svh md:min-h-screen flex-col items-start justify-center pt-40 pb-8 md:py-0 text-left w-full max-w-3xl pl-4 md:pl-12 pr-4 md:translate-y-24">
+      <div className="hero-content relative z-10 flex min-h-dvh flex-col items-start justify-center pt-40 pb-8 md:py-0 text-left w-full max-w-3xl pl-4 md:pl-12 pr-4 md:translate-y-24">
         <h1 className="hero-title text-[2.5rem] md:text-[clamp(3rem,5vw,3.75rem)] font-bold text-white leading-tight tracking-tight mb-6 fade-in-up [animation-delay:100ms] [animation-fill-mode:both]">
           Budi cool sa{" "}
           <span className="hero-brand block">
