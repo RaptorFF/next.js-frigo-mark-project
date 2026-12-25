@@ -31,7 +31,7 @@ export default function Services() {
         observer.disconnect();
       },
       {
-        threshold: 0.2,
+        threshold: 0,
       },
     );
 

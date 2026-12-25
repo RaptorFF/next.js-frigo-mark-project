@@ -193,6 +193,24 @@ h6 {
 }
 
 @media (orientation: landscape) and (max-height: 500px) and (max-width: 1024px) {
+  #services.section-container {
+    padding-block: 1.5rem;
+  }
+
+  #services > div > .text-center {
+    margin-bottom: 1rem;
+  }
+
+  #services > div > .text-center h2 {
+    font-size: 1.75rem;
+    margin-bottom: 0.25rem;
+  }
+
+  #services > div > .text-center p {
+    font-size: 1rem;
+    padding-block: 0.25rem;
+  }
+
   .hero-image {
     display: block;
     background-image: url("/images/image_day.webp");
