@@ -125,7 +125,7 @@ export default function HeroBackdrop() {
           fill
           priority
           sizes="(max-width: 767px) 100vw, 0px"
-          className="object-cover"
+          className="object-cover landscape:object-top"
         />
       )}
 
