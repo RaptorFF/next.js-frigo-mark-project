@@ -12,8 +12,8 @@ export const metadata = {
     "Profesionalna ugradnja, popravka i održavanje klima uređaja, grejanja i kućnih aparata.",
 };
 
-export default async function RootLayout({ children }) {
-  const { authorized } = await getAdminAccess();
+export default function RootLayout({ children }) {
+  const adminAccess = getAdminAccess().then(({ authorized }) => authorized);
 
   return (
     <html lang="sr-Latn" data-scroll-behavior="smooth" suppressHydrationWarning>
@@ -21,7 +21,7 @@ export default async function RootLayout({ children }) {
         <div id="top" />
         <ThemeInitializer />
         <ScrollToTop />
-        <Header isAdmin={authorized} />
+        <Header adminAccess={adminAccess} />
         <main className="relative z-10">{children}</main>
         <Footer />
       </body>

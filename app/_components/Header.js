@@ -1,13 +1,30 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { Suspense, use, useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import ThemeToggle from "./ThemeToggle";
 import ScrollToTopLink from "./ScrollToTopLink";
 
-export default function Header({ isAdmin }) {
+function AdminLink({ adminAccess, className, isActive, onClick }) {
+  const isAdmin = use(adminAccess);
+
+  if (!isAdmin) return null;
+
+  return (
+    <Link
+      href="/admin"
+      className={className}
+      aria-current={isActive ? "page" : undefined}
+      onClick={onClick}
+    >
+      Admin panel
+    </Link>
+  );
+}
+
+export default function Header({ adminAccess }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isTop, setIsTop] = useState(true);
   const [servicesDropdownOpen, setServicesDropdownOpen] = useState(false);
@@ -203,11 +220,13 @@ export default function Header({ isAdmin }) {
             <Link href="/contact" className={navItemClass(pathname === "/contact")} aria-current={pathname === "/contact" ? "page" : undefined}>
               Kontakt
             </Link>
-            {isAdmin && (
-              <Link href="/admin" className={navItemClass(pathname.startsWith("/admin"))} aria-current={pathname.startsWith("/admin") ? "page" : undefined}>
-                Admin panel
-              </Link>
-            )}
+            <Suspense fallback={null}>
+              <AdminLink
+                adminAccess={adminAccess}
+                className={navItemClass(pathname.startsWith("/admin"))}
+                isActive={pathname.startsWith("/admin")}
+              />
+            </Suspense>
           </nav>
 
           <div className="flex items-center gap-2 min-[924px]:ml-2">
@@ -354,18 +373,16 @@ export default function Header({ isAdmin }) {
             >
               Kontakt
             </Link>
-            {isAdmin && (
-              <Link
-                href="/admin"
+            <Suspense fallback={null}>
+              <AdminLink
+                adminAccess={adminAccess}
                 className={mobileItemClass(pathname.startsWith("/admin"))}
-                aria-current={pathname.startsWith("/admin") ? "page" : undefined}
+                isActive={pathname.startsWith("/admin")}
                 onClick={() => {
                   setMobileMenuOpen(false);
                 }}
-              >
-                Admin panel
-              </Link>
-            )}
+              />
+            </Suspense>
           </nav>
         )}
       </div>
