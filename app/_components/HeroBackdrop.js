@@ -10,33 +10,43 @@ export default function HeroBackdrop() {
       ? "dark"
       : "light",
   );
-  const [isDesktop, setIsDesktop] = useState(
+  const [showVideo, setShowVideo] = useState(
     () =>
       typeof window !== "undefined" &&
-      window.matchMedia("(min-width: 768px)").matches,
+      window.matchMedia("(min-width: 768px)").matches &&
+      !window.matchMedia(
+        "(orientation: landscape) and (max-height: 500px) and (max-width: 1024px)",
+      ).matches,
   );
   const [readyVideoSource, setReadyVideoSource] = useState(null);
   const videoRef = useRef(null);
-  const desktopRef = useRef(isDesktop);
+  const showVideoRef = useRef(showVideo);
   const pathname = usePathname();
   const videoSource = `/video/AirFlow1_${theme === "dark" ? "night" : "day"}.mp4`;
   const isVideoReady = readyVideoSource === videoSource;
 
   useEffect(() => {
     const desktopQuery = window.matchMedia("(min-width: 768px)");
+    const landscapeQuery = window.matchMedia(
+      "(orientation: landscape) and (max-height: 500px) and (max-width: 1024px)",
+    );
     const updateViewport = () => {
-      const nextIsDesktop = desktopQuery.matches;
-      if (desktopRef.current !== nextIsDesktop) {
-        desktopRef.current = nextIsDesktop;
+      const nextShowVideo = desktopQuery.matches && !landscapeQuery.matches;
+      if (showVideoRef.current !== nextShowVideo) {
+        showVideoRef.current = nextShowVideo;
         setReadyVideoSource(null);
       }
-      setIsDesktop(nextIsDesktop);
+      setShowVideo(nextShowVideo);
     };
 
     updateViewport();
     desktopQuery.addEventListener("change", updateViewport);
+    landscapeQuery.addEventListener("change", updateViewport);
 
-    return () => desktopQuery.removeEventListener("change", updateViewport);
+    return () => {
+      desktopQuery.removeEventListener("change", updateViewport);
+      landscapeQuery.removeEventListener("change", updateViewport);
+    };
   }, []);
 
   useEffect(() => {
@@ -59,7 +69,7 @@ export default function HeroBackdrop() {
   useEffect(() => {
     const resumeVideo = () => {
       const video = videoRef.current;
-      if (!isDesktop || !video || document.visibilityState === "hidden") {
+      if (!showVideo || !video || document.visibilityState === "hidden") {
         return;
       }
 
@@ -87,7 +97,7 @@ export default function HeroBackdrop() {
       document.removeEventListener("visibilitychange", resumeVideo);
       window.removeEventListener("pageshow", resumeVideo);
     };
-  }, [isDesktop, pathname, videoSource]);
+  }, [showVideo, pathname, videoSource]);
 
   const markVideoReady = () => {
     setReadyVideoSource(videoSource);
@@ -98,7 +108,7 @@ export default function HeroBackdrop() {
       aria-hidden="true"
       className="pointer-events-none absolute inset-0 z-0 transition-opacity duration-500 opacity-100"
     >
-      {isDesktop && (
+      {showVideo && (
         <video
           key={videoSource}
           ref={videoRef}
@@ -118,7 +128,7 @@ export default function HeroBackdrop() {
         />
       )}
 
-      {isDesktop && !isVideoReady && (
+      {showVideo && !isVideoReady && (
         <div className="absolute inset-0 bg-linear-to-b from-slate-900/90 via-blue-900/70 to-slate-900/90" />
       )}
     </div>

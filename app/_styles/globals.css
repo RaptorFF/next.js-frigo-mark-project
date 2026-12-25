@@ -192,6 +192,50 @@ h6 {
   animation-duration: 30s;
 }
 
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 1024px) {
+  .hero-image {
+    display: block;
+    background-image: url("/images/image_day.webp");
+  }
+
+  [data-theme="dark"] .hero-image {
+    background-image: url("/images/image_night.webp");
+  }
+
+  .hero-content {
+    min-height: 100svh;
+    padding: 5.5rem max(1.5rem, env(safe-area-inset-right)) 1rem max(1.5rem, env(safe-area-inset-left));
+    translate: none;
+  }
+
+  .hero-title {
+    font-size: clamp(1.75rem, 4vw, 2.25rem);
+    line-height: 1.1;
+    margin-bottom: 0.5rem;
+  }
+
+  .hero-brand {
+    display: inline;
+  }
+
+  .hero-service {
+    display: block;
+  }
+
+  .hero-description {
+    font-size: 1rem;
+    line-height: 1.4;
+    margin-bottom: 0.75rem;
+  }
+
+  .hero-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0.5rem 1.5rem;
+  }
+}
+
 .marquee-fade {
   -webkit-mask-image: linear-gradient(
     to right,

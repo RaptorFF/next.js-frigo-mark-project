@@ -15,28 +15,28 @@ export default function Hero() {
     "bg-linear-to-b from-slate-100 via-slate-300 to-slate-500 bg-clip-text text-transparent";
 
   return (
-    <section className="relative isolate z-10 w-full min-h-svh md:min-h-screen overflow-hidden bg-transparent">
+    <section className="hero relative isolate z-10 w-full min-h-svh md:min-h-screen overflow-hidden bg-transparent">
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[url('/images/Livingroom_mobile_day.webp')] bg-cover bg-center landscape:bg-top dark:bg-[url('/images/Livingroom_mobile_night.webp')] md:hidden"
+        className="hero-image pointer-events-none absolute inset-0 bg-[url('/images/Livingroom_mobile_day.webp')] bg-cover bg-center landscape:bg-top dark:bg-[url('/images/Livingroom_mobile_night.webp')] md:hidden"
       />
       <HeroBackdrop />
-      <div className="relative z-10 flex min-h-svh md:min-h-screen flex-col items-start justify-center pt-40 pb-8 md:py-0 text-left w-full max-w-3xl pl-4 md:pl-12 pr-4 md:translate-y-24">
-        <h1 className="text-[2.5rem] md:text-[clamp(3rem,5vw,3.75rem)] font-bold text-white leading-tight tracking-tight mb-6 fade-in-up [animation-delay:100ms] [animation-fill-mode:both]">
+      <div className="hero-content relative z-10 flex min-h-svh md:min-h-screen flex-col items-start justify-center pt-40 pb-8 md:py-0 text-left w-full max-w-3xl pl-4 md:pl-12 pr-4 md:translate-y-24">
+        <h1 className="hero-title text-[2.5rem] md:text-[clamp(3rem,5vw,3.75rem)] font-bold text-white leading-tight tracking-tight mb-6 fade-in-up [animation-delay:100ms] [animation-fill-mode:both]">
           Budi cool sa{" "}
-          <span className="block">
+          <span className="hero-brand block">
             <span className={frigoClass}>Frigo</span>
             <span className={markClass}>mark</span>
           </span>{" "}
-          HVAC uslugama
+          <span className="hero-service">HVAC uslugama</span>
         </h1>
-        <p className="text-lg text-blue-100 leading-relaxed mb-8 max-w-2xl fade-in-up [animation-delay:350ms] [animation-fill-mode:both]">
+        <p className="hero-description text-lg text-blue-100 leading-relaxed mb-8 max-w-2xl fade-in-up [animation-delay:350ms] [animation-fill-mode:both]">
           Profesionalne HVAC usluge za grejanje, hlađenje i kvalitet vazduha.
         </p>
         <div className="flex flex-col sm:flex-row gap-5 fade-in-up [animation-delay:550ms] [animation-fill-mode:both]">
           <Link
             href="/about"
-            className="border-2 border-white text-white px-10 py-4 rounded-lg font-bold hover:bg-white hover:text-blue-600 transition"
+            className="hero-link border-2 border-white text-white px-10 py-4 rounded-lg font-bold hover:bg-white hover:text-blue-600 transition"
           >
             Saznaj više
           </Link>
