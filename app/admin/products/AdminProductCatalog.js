@@ -1,8 +1,8 @@
 "use client";
 
 import Image from "next/image";
-import { FaArrowDown, FaArrowUp } from "react-icons/fa";
-import { useEffect, useState } from "react";
+import { FaArrowDown, FaArrowUp, FaTimes } from "react-icons/fa";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   createProduct,
@@ -26,20 +26,158 @@ const emptyProduct = {
   price: "",
 };
 
+function useProductGallery(initialImages, setError) {
+  const [galleryItems, setGalleryItems] = useState(() =>
+    initialImages.map((image) => ({
+      key: image.image_path,
+      type: "existing",
+      image,
+    })),
+  );
+  const previewUrls = useRef(new Set());
+
+  useEffect(() => {
+    const urls = previewUrls.current;
+    return () => urls.forEach((url) => URL.revokeObjectURL(url));
+  }, []);
+
+  const addImages = (event) => {
+    const files = Array.from(event.currentTarget.files ?? []);
+    event.currentTarget.value = "";
+    if (files.length === 0) return;
+
+    const remainingSlots = 10 - galleryItems.length;
+    if (files.length > remainingSlots) {
+      setError(`Galerija može imati najviše 10 slika. Preostalo mesta: ${remainingSlots}.`);
+      return;
+    }
+
+    if (files.some((file) => !acceptedImageTypes[file.type])) {
+      setError("Slike moraju biti u JPG, PNG ili WebP formatu.");
+      return;
+    }
+
+    if (files.some((file) => file.size > 5 * 1024 * 1024)) {
+      setError("Svaka slika može biti veličine najviše 5 MB.");
+      return;
+    }
+
+    const newItems = files.map((file) => {
+      const preview = URL.createObjectURL(file);
+      previewUrls.current.add(preview);
+      return { key: crypto.randomUUID(), type: "new", file, preview };
+    });
+    setGalleryItems((current) => [...current, ...newItems]);
+    setError("");
+  };
+
+  const moveImage = (index, direction) => {
+    setGalleryItems((current) => {
+      const nextIndex = index + direction;
+      if (nextIndex < 0 || nextIndex >= current.length) return current;
+      const next = [...current];
+      [next[index], next[nextIndex]] = [next[nextIndex], next[index]];
+      return next;
+    });
+  };
+
+  const removeImage = (item) => {
+    if (item.type === "new") {
+      URL.revokeObjectURL(item.preview);
+      previewUrls.current.delete(item.preview);
+    }
+    setGalleryItems((current) =>
+      current.filter((currentItem) => currentItem.key !== item.key),
+    );
+  };
+
+  const clearGallery = () => {
+    previewUrls.current.forEach((url) => URL.revokeObjectURL(url));
+    previewUrls.current.clear();
+    setGalleryItems([]);
+  };
+
+  return { galleryItems, addImages, moveImage, removeImage, clearGallery };
+}
+
+function ProductGallery({ gallery, saving }) {
+  const { galleryItems, addImages, moveImage, removeImage } = gallery;
+
+  return (
+    <div className="space-y-3">
+      <p className="text-sm font-semibold text-gray-700 dark:text-slate-200">
+        Galerija ({galleryItems.length}/10). Prva slika je naslovna.
+      </p>
+      <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-5">
+        {galleryItems.map((item, index) => (
+          <div
+            key={item.key}
+            className="relative h-32 overflow-hidden rounded-lg bg-slate-100 dark:bg-slate-800"
+          >
+            <Image
+              src={item.type === "existing" ? item.image.imageUrl : item.preview}
+              alt={`Slika proizvoda ${index + 1}`}
+              fill
+              unoptimized
+              className="object-contain p-2"
+            />
+            <span className="absolute bottom-2 left-2 rounded bg-slate-950/70 px-2 py-1 text-xs font-semibold text-white">
+              Slika {index + 1}
+            </span>
+            <div className="absolute right-2 top-2 flex gap-1">
+              <button
+                type="button"
+                aria-label={`Pomeri sliku ${index + 1} ranije`}
+                onClick={() => moveImage(index, -1)}
+                disabled={saving || index === 0}
+                className="flex h-8 w-8 items-center justify-center rounded-full bg-slate-950/70 text-white hover:bg-slate-950 disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                <FaArrowUp aria-hidden="true" className="h-3.5 w-3.5" />
+              </button>
+              <button
+                type="button"
+                aria-label={`Pomeri sliku ${index + 1} kasnije`}
+                onClick={() => moveImage(index, 1)}
+                disabled={saving || index === galleryItems.length - 1}
+                className="flex h-8 w-8 items-center justify-center rounded-full bg-slate-950/70 text-white hover:bg-slate-950 disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                <FaArrowDown aria-hidden="true" className="h-3.5 w-3.5" />
+              </button>
+              <button
+                type="button"
+                aria-label={`Ukloni sliku ${index + 1}`}
+                onClick={() => removeImage(item)}
+                disabled={saving}
+                className="flex h-8 w-8 items-center justify-center rounded-full bg-red-700 text-white hover:bg-red-800 disabled:opacity-60"
+              >
+                <FaTimes aria-hidden="true" className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          </div>
+        ))}
+      </div>
+      <label className="block text-sm font-semibold text-gray-700 dark:text-slate-200">
+        Dodaj slike (JPG, PNG ili WebP; do 5 MB po slici)
+        <input
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          multiple
+          disabled={saving || galleryItems.length === 10}
+          onChange={addImages}
+          className="mt-2 block w-full text-sm text-gray-700 file:mr-4 file:rounded-lg file:border-0 file:bg-blue-50 file:px-4 file:py-2 file:font-semibold file:text-blue-700 dark:text-slate-200 dark:file:bg-slate-800 dark:file:text-sky-300"
+        />
+      </label>
+    </div>
+  );
+}
+
 function ProductForm() {
   const router = useRouter();
   const [product, setProduct] = useState(emptyProduct);
-  const [imageFiles, setImageFiles] = useState([]);
-  const [imagePreviews, setImagePreviews] = useState([]);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
-
-  useEffect(() => {
-    const previewUrls = imageFiles.map((file) => URL.createObjectURL(file));
-    setImagePreviews(previewUrls);
-    return () => previewUrls.forEach((url) => URL.revokeObjectURL(url));
-  }, [imageFiles]);
+  const gallery = useProductGallery([], setError);
 
   const updateProduct = (field, value) => {
     setProduct((current) => ({ ...current, [field]: value }));
@@ -52,6 +190,7 @@ function ProductForm() {
     setMessage("");
     setError("");
 
+    const imageFiles = gallery.galleryItems.map((item) => item.file);
     if (imageFiles.length < 1 || imageFiles.length > 10) {
       setError("Izaberite od 1 do 10 slika proizvoda.");
       setSaving(false);
@@ -120,7 +259,7 @@ function ProductForm() {
       }
 
       setProduct(emptyProduct);
-      setImageFiles([]);
+      gallery.clearGallery();
       form.reset();
       setMessage("Proizvod je dodat u ponudu.");
       router.refresh();
@@ -198,42 +337,9 @@ function ProductForm() {
             className="mt-2 w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-gray-900 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100"
           />
         </label>
-        <label className="text-sm font-semibold text-gray-700 dark:text-slate-200">
-          Slike proizvoda (do 10 slika; JPG, PNG ili WebP; do 5 MB po slici)
-          <input
-            type="file"
-            accept="image/jpeg,image/png,image/webp"
-            multiple
-            required
-            onChange={(event) =>
-              setImageFiles(Array.from(event.target.files ?? []))
-            }
-            className="mt-2 block w-full text-sm text-gray-700 file:mr-4 file:rounded-lg file:border-0 file:bg-blue-50 file:px-4 file:py-2 file:font-semibold file:text-blue-700 dark:text-slate-200 dark:file:bg-slate-800 dark:file:text-sky-300"
-          />
-        </label>
       </div>
 
-      {imagePreviews.length > 0 && (
-        <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-5">
-          {imagePreviews.map((preview, index) => (
-            <div
-              key={preview}
-              className="relative h-36 overflow-hidden rounded-lg bg-slate-100 dark:bg-slate-800"
-            >
-              <Image
-                src={preview}
-                alt={`Pregled slike uređaja ${index + 1}`}
-                fill
-                unoptimized
-                className="object-contain p-2"
-              />
-              <span className="absolute bottom-2 left-2 rounded bg-slate-950/70 px-2 py-1 text-xs font-semibold text-white">
-                Slika {index + 1}
-              </span>
-            </div>
-          ))}
-        </div>
-      )}
+      <ProductGallery gallery={gallery} saving={saving} />
 
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div aria-live="polite">
@@ -273,17 +379,10 @@ function ProductEditForm({ product, onCancel, onSaved }) {
     description: product.description,
     price: product.price,
   });
-  const [keptImages, setKeptImages] = useState(product.images);
-  const [newImageFiles, setNewImageFiles] = useState([]);
-  const [newImagePreviews, setNewImagePreviews] = useState([]);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
-
-  useEffect(() => {
-    const previewUrls = newImageFiles.map((file) => URL.createObjectURL(file));
-    setNewImagePreviews(previewUrls);
-    return () => previewUrls.forEach((url) => URL.revokeObjectURL(url));
-  }, [newImageFiles]);
+  const gallery = useProductGallery(product.images, setError);
+  const { galleryItems } = gallery;
 
   const updateField = (field, value) => {
     setValues((current) => ({ ...current, [field]: value }));
@@ -294,37 +393,40 @@ function ProductEditForm({ product, onCancel, onSaved }) {
     setSaving(true);
     setError("");
 
-    if (keptImages.length + newImageFiles.length < 1) {
+    if (galleryItems.length < 1) {
       setError("Proizvod mora imati najmanje jednu sliku.");
       setSaving(false);
       return;
     }
 
-    if (keptImages.length + newImageFiles.length > 10) {
+    if (galleryItems.length > 10) {
       setError("Galerija može imati najviše 10 slika.");
       setSaving(false);
       return;
     }
 
-    if (newImageFiles.some((file) => !acceptedImageTypes[file.type])) {
+    const newItems = galleryItems.filter((item) => item.type === "new");
+    if (newItems.some((item) => !acceptedImageTypes[item.file.type])) {
       setError("Slike moraju biti u JPG, PNG ili WebP formatu.");
       setSaving(false);
       return;
     }
 
-    if (newImageFiles.some((file) => file.size > 5 * 1024 * 1024)) {
+    if (newItems.some((item) => item.file.size > 5 * 1024 * 1024)) {
       setError("Svaka slika može biti veličine najviše 5 MB.");
       setSaving(false);
       return;
     }
 
     const uploadedPaths = [];
+    const uploadedPathsByKey = new Map();
     const supabase =
-      newImageFiles.length > 0 ? createSupabaseBrowserClient() : null;
+      newItems.length > 0 ? createSupabaseBrowserClient() : null;
 
     try {
       if (supabase) {
-        for (const imageFile of newImageFiles) {
+        for (const item of newItems) {
+          const imageFile = item.file;
           const imagePath = `${crypto.randomUUID()}.${acceptedImageTypes[imageFile.type]}`;
           const { error: uploadError } = await supabase.storage
             .from("climate-products")
@@ -355,14 +457,20 @@ function ProductEditForm({ product, onCancel, onSaved }) {
           }
 
           uploadedPaths.push(imagePath);
+          uploadedPathsByKey.set(item.key, imagePath);
         }
       }
 
+      const imagePaths = galleryItems.map((item) =>
+        item.type === "existing"
+          ? item.image.image_path
+          : uploadedPathsByKey.get(item.key),
+      );
       const result = await updateProduct({
         id: product.id,
         ...values,
-        keepImagePaths: keptImages.map((image) => image.image_path),
-        newImagePaths: uploadedPaths,
+        existingImagePaths: product.images.map((image) => image.image_path),
+        imagePaths,
       });
       if (!result.success) {
         if (supabase && uploadedPaths.length > 0) {
@@ -448,72 +556,7 @@ function ProductEditForm({ product, onCancel, onSaved }) {
           />
         </label>
       </div>
-      <div className="space-y-3">
-        <p className="text-sm font-semibold text-gray-700 dark:text-slate-200">
-          Postojeće slike ({keptImages.length})
-        </p>
-        <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-5">
-          {keptImages.map((image, index) => (
-            <div
-              key={image.image_path}
-              className="relative h-32 overflow-hidden rounded-lg bg-slate-100 dark:bg-slate-800"
-            >
-              <Image
-                src={image.imageUrl}
-                alt={`Slika proizvoda ${index + 1}`}
-                fill
-                unoptimized
-                className="object-contain p-2"
-              />
-              <button
-                type="button"
-                aria-label={`Ukloni sliku ${index + 1}`}
-                onClick={() =>
-                  setKeptImages((current) =>
-                    current.filter(
-                      (currentImage) =>
-                        currentImage.image_path !== image.image_path,
-                    ),
-                  )
-                }
-                disabled={saving}
-                className="absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-full bg-red-700 text-xl font-bold text-white hover:bg-red-800 disabled:opacity-60"
-              >
-                <span aria-hidden="true">×</span>
-              </button>
-            </div>
-          ))}
-          {newImagePreviews.map((preview, index) => (
-            <div
-              key={preview}
-              className="relative h-32 overflow-hidden rounded-lg bg-slate-100 dark:bg-slate-800"
-            >
-              <Image
-                src={preview}
-                alt={`Nova slika proizvoda ${index + 1}`}
-                fill
-                unoptimized
-                className="object-contain p-2"
-              />
-              <span className="absolute bottom-2 left-2 rounded bg-blue-700/90 px-2 py-1 text-xs font-semibold text-white">
-                Nova slika
-              </span>
-            </div>
-          ))}
-        </div>
-        <label className="block text-sm font-semibold text-gray-700 dark:text-slate-200">
-          Dodaj slike (JPG, PNG ili WebP; do 5 MB po slici)
-          <input
-            type="file"
-            accept="image/jpeg,image/png,image/webp"
-            multiple
-            onChange={(event) =>
-              setNewImageFiles(Array.from(event.target.files ?? []))
-            }
-            className="mt-2 block w-full text-sm text-gray-700 file:mr-4 file:rounded-lg file:border-0 file:bg-blue-50 file:px-4 file:py-2 file:font-semibold file:text-blue-700 dark:text-slate-200 dark:file:bg-slate-800 dark:file:text-sky-300"
-          />
-        </label>
-      </div>
+      <ProductGallery gallery={gallery} saving={saving} />
       <div className="flex flex-wrap items-center justify-between gap-3">
         {error ? (
           <p

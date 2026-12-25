@@ -127,16 +127,22 @@ export async function updateProduct(product) {
     typeof product.price !== "string" ||
     product.price.trim().length < 1 ||
     product.price.length > 100 ||
-    !Array.isArray(product.keepImagePaths) ||
-    !Array.isArray(product.newImagePaths) ||
-    product.keepImagePaths.length + product.newImagePaths.length < 1 ||
-    product.keepImagePaths.length + product.newImagePaths.length > 10 ||
-    [...product.keepImagePaths, ...product.newImagePaths].some(
+    !Array.isArray(product.existingImagePaths) ||
+    product.existingImagePaths.length > 10 ||
+    product.existingImagePaths.some(
       (imagePath) =>
         typeof imagePath !== "string" || !imagePathPattern.test(imagePath),
     ) ||
-    new Set([...product.keepImagePaths, ...product.newImagePaths]).size !==
-      product.keepImagePaths.length + product.newImagePaths.length
+    new Set(product.existingImagePaths).size !==
+      product.existingImagePaths.length ||
+    !Array.isArray(product.imagePaths) ||
+    product.imagePaths.length < 1 ||
+    product.imagePaths.length > 10 ||
+    product.imagePaths.some(
+      (imagePath) =>
+        typeof imagePath !== "string" || !imagePathPattern.test(imagePath),
+    ) ||
+    new Set(product.imagePaths).size !== product.imagePaths.length
   ) {
     return {
       success: false,
@@ -161,7 +167,13 @@ export async function updateProduct(product) {
   const currentImagePaths = new Set(
     (currentImages ?? []).map((image) => image.image_path),
   );
-  if (product.keepImagePaths.some((imagePath) => !currentImagePaths.has(imagePath))) {
+  const expectedImagePaths = new Set(product.existingImagePaths);
+  if (
+    expectedImagePaths.size !== currentImagePaths.size ||
+    product.existingImagePaths.some(
+      (imagePath) => !currentImagePaths.has(imagePath),
+    )
+  ) {
     return {
       success: false,
       error: "Galerija proizvoda je promenjena. Osvežite stranicu i pokušajte ponovo.",
@@ -169,15 +181,22 @@ export async function updateProduct(product) {
   }
 
   const removedImages = (currentImages ?? []).filter(
-    (image) => !product.keepImagePaths.includes(image.image_path),
+    (image) => !product.imagePaths.includes(image.image_path),
   );
-  const firstNewImageOrder =
-    Math.max(-1, ...(currentImages ?? []).map((image) => image.sort_order)) + 1;
-  const newImageRecords = product.newImagePaths.map((imagePath, index) => ({
-    product_id: product.id,
-    image_path: imagePath,
-    sort_order: firstNewImageOrder + index,
-  }));
+  const existingImageRecords = (currentImages ?? [])
+    .filter((image) => product.imagePaths.includes(image.image_path))
+    .map((image) => ({
+      product_id: product.id,
+      image_path: image.image_path,
+      sort_order: product.imagePaths.indexOf(image.image_path),
+    }));
+  const newImageRecords = product.imagePaths
+    .filter((imagePath) => !currentImagePaths.has(imagePath))
+    .map((imagePath) => ({
+      product_id: product.id,
+      image_path: imagePath,
+      sort_order: product.imagePaths.indexOf(imagePath),
+    }));
 
   if (newImageRecords.length > 0) {
     const { error: insertImagesError } = await supabase
@@ -213,7 +232,10 @@ export async function updateProduct(product) {
           .from("product_images")
           .delete()
           .eq("product_id", product.id)
-          .in("image_path", product.newImagePaths);
+          .in(
+            "image_path",
+            newImageRecords.map((image) => image.image_path),
+          );
         if (rollbackError) {
           console.error("Greška pri vraćanju galerije proizvoda:", rollbackError);
         }
@@ -245,6 +267,53 @@ export async function updateProduct(product) {
     }
   }
 
+  if (existingImageRecords.length > 0) {
+    const { error: reorderError } = await supabase
+      .from("product_images")
+      .upsert(existingImageRecords, { onConflict: "image_path" });
+
+    if (reorderError) {
+      console.error("Greška pri promeni redosleda slika:", reorderError);
+      if (newImageRecords.length > 0) {
+        const { error: rollbackError } = await supabase
+          .from("product_images")
+          .delete()
+          .eq("product_id", product.id)
+          .in(
+            "image_path",
+            newImageRecords.map((image) => image.image_path),
+          );
+        if (rollbackError) {
+          console.error("Greška pri vraćanju galerije proizvoda:", rollbackError);
+        }
+      }
+      if (deletedImages.length > 0) {
+        const { error: restoreError } = await supabase
+          .from("product_images")
+          .insert(
+            removedImages
+              .filter((image) =>
+                deletedImages.some(
+                  (deletedImage) => deletedImage.image_path === image.image_path,
+                ),
+              )
+              .map((image) => ({
+                product_id: product.id,
+                image_path: image.image_path,
+                sort_order: image.sort_order,
+              })),
+          );
+        if (restoreError) {
+          console.error("Greška pri vraćanju uklonjenih slika:", restoreError);
+        }
+      }
+      return {
+        success: false,
+        error: "Redosled slika nije sačuvan. Pokušajte ponovo.",
+      };
+    }
+  }
+
   const { error } = await supabase
     .from("products")
     .update({
@@ -264,7 +333,10 @@ export async function updateProduct(product) {
         .from("product_images")
         .delete()
         .eq("product_id", product.id)
-        .in("image_path", product.newImagePaths);
+        .in(
+          "image_path",
+          newImageRecords.map((image) => image.image_path),
+        );
       if (rollbackError) {
         console.error("Greška pri vraćanju galerije proizvoda:", rollbackError);
       }
@@ -287,6 +359,24 @@ export async function updateProduct(product) {
         );
       if (restoreError) {
         console.error("Greška pri vraćanju uklonjenih slika:", restoreError);
+      }
+    }
+    if (existingImageRecords.length > 0) {
+      const { error: reorderRestoreError } = await supabase
+        .from("product_images")
+        .upsert(
+          (currentImages ?? []).map((image) => ({
+            product_id: product.id,
+            image_path: image.image_path,
+            sort_order: image.sort_order,
+          })),
+          { onConflict: "image_path" },
+        );
+      if (reorderRestoreError) {
+        console.error(
+          "Greška pri vraćanju redosleda slika:",
+          reorderRestoreError,
+        );
       }
     }
     return {
