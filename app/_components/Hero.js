@@ -18,7 +18,7 @@ export default function Hero() {
     <section className="hero relative isolate z-10 w-full min-h-svh md:min-h-screen overflow-hidden bg-transparent">
       <div
         aria-hidden="true"
-        className="hero-image pointer-events-none absolute inset-0 bg-[url('/images/livingroom_mobile_day.jpg')] bg-cover bg-center landscape:bg-top dark:bg-[url('/images/Livingroom1_mobile_night.webp')] md:hidden"
+        className="hero-image pointer-events-none absolute inset-0 bg-[url('/images/livingroom_mobile_day.webp')] bg-cover bg-center landscape:bg-top dark:bg-[url('/images/Livingroom1_mobile_night.webp')] md:hidden"
       />
       <HeroBackdrop />
       <div className="hero-content relative z-10 flex min-h-svh md:min-h-screen flex-col items-start justify-center pt-40 pb-8 md:py-0 text-left w-full max-w-3xl pl-4 md:pl-12 pr-4 md:translate-y-24">
