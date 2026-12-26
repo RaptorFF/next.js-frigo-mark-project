@@ -498,26 +498,41 @@ export default function AdminCalendar({ reservations: initial }) {
   };
 
   const handleReservationCreated = async (reservationId) => {
-    const refreshedReservations = await getReservations();
-    setReservations(refreshedReservations);
     closePhoneReservationModal();
     availabilitySearchRequest.current += 1;
     setAvailabilitySearch(null);
-    setCreatedReservation(
-      refreshedReservations.find(
-        (reservation) => reservation.id === reservationId,
-      ) ?? null,
-    );
+    setRefreshError("");
+    try {
+      const refreshedReservations = await getReservations();
+      setReservations(refreshedReservations);
+      setCreatedReservation(
+        refreshedReservations.find(
+          (reservation) => reservation.id === reservationId,
+        ) ?? null,
+      );
+    } catch (error) {
+      console.error("Greška pri osvežavanju nakon telefonske rezervacije:", error);
+      setRefreshError(
+        "Rezervacija je sačuvana, ali kalendar nije osvežen. Osvežite stranicu.",
+      );
+    }
   };
 
   const handleReservationEdited = async () => {
-    const refreshedReservations = await getReservations();
-    setReservations(refreshedReservations);
     closePhoneReservationModal();
     setShowMoreDay(null);
     availabilitySearchRequest.current += 1;
     setAvailabilitySearch(null);
     setSelected(null);
+    setRefreshError("");
+    try {
+      setReservations(await getReservations());
+    } catch (error) {
+      console.error("Greška pri osvežavanju nakon izmene rezervacije:", error);
+      setRefreshError(
+        "Rezervacija je sačuvana, ali kalendar nije osvežen. Osvežite stranicu.",
+      );
+    }
   };
 
   const isShowMoreDayPast =
