@@ -24,7 +24,7 @@ function AdminLink({ adminAccess, className, isActive, onClick }) {
   );
 }
 
-export default function Header({ adminAccess }) {
+export default function Header({ adminAccess, bookingEnabled }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isTop, setIsTop] = useState(true);
   const [servicesDropdownOpen, setServicesDropdownOpen] = useState(false);
@@ -44,8 +44,12 @@ export default function Header({ adminAccess }) {
     ? "bg-linear-to-b from-white via-slate-100 to-slate-300 bg-clip-text text-transparent dark:bg-none dark:text-slate-100"
     : "bg-linear-to-b from-slate-100 via-slate-300 to-slate-500 bg-clip-text text-transparent";
   const isServicePage = ["/installation", "/maintenance", "/servicing", "/heatingPump"].includes(pathname);
-  const navItemClass = (active) => `rounded-lg transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400 ${
-    shouldUseSolidHeader
+  const showBookingCTA =
+    bookingEnabled && pathname !== "/serviceBooking" && !pathname.startsWith("/admin");
+  const navItemClass = (active, highlighted = false) => `rounded-lg transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400 ${
+    highlighted
+      ? "text-cyan-100 hover:bg-white/15 hover:text-white dark:text-sky-300 dark:hover:bg-white/10 dark:hover:text-sky-200"
+      : shouldUseSolidHeader
       ? active
         ? "bg-white/20 text-white dark:bg-sky-400/15 dark:text-sky-200"
         : "text-white hover:bg-white/15 dark:text-slate-200 dark:hover:bg-white/10 dark:hover:text-white"
@@ -103,7 +107,7 @@ export default function Header({ adminAccess }) {
     >
       <div className="relative z-10 mx-auto">
         <div
-          className={`flex justify-between items-center px-3 min-[390px]:px-4 min-[924px]:px-8 transition-all duration-500 ${
+          className={`flex justify-between items-center gap-2 px-3 min-[390px]:px-4 min-[924px]:px-8 transition-all duration-500 ${
             isCompact
               ? "h-13 min-[924px]:h-14"
               : shouldUseSolidHeader
@@ -220,6 +224,11 @@ export default function Header({ adminAccess }) {
             <Link href="/contact" className={navItemClass(pathname === "/contact")} aria-current={pathname === "/contact" ? "page" : undefined}>
               Kontakt
             </Link>
+            {showBookingCTA && (
+              <Link href="/serviceBooking" className={navItemClass(false, true)}>
+                Zakažite termin
+              </Link>
+            )}
             <Suspense fallback={null}>
               <AdminLink
                 adminAccess={adminAccess}

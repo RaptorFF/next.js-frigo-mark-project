@@ -4,7 +4,9 @@ import Header from "./_components/Header";
 import Footer from "./_components/Footer";
 import ScrollToTop from "./_components/ScrollToTop";
 import ThemeInitializer from "./_components/ThemeInitializer";
+import MobileBookingBar from "./_components/MobileBookingBar";
 import { getAdminAccess } from "@/lib/supabase/admin";
+import { getOnlineBookingSettings } from "@/lib/booking-settings";
 
 export const metadata = {
   title: "Frigomark - Profesionalne usluge klimatizacije i grejanja",
@@ -12,8 +14,9 @@ export const metadata = {
     "Profesionalna ugradnja, popravka i održavanje klima uređaja, grejanja i kućnih aparata.",
 };
 
-export default function RootLayout({ children }) {
+export default async function RootLayout({ children }) {
   const adminAccess = getAdminAccess().then(({ authorized }) => authorized);
+  const { enabled: bookingEnabled } = await getOnlineBookingSettings();
 
   return (
     <html lang="sr-Latn" data-scroll-behavior="smooth" suppressHydrationWarning>
@@ -21,9 +24,10 @@ export default function RootLayout({ children }) {
         <div id="top" />
         <ThemeInitializer />
         <ScrollToTop />
-        <Header adminAccess={adminAccess} />
+        <Header adminAccess={adminAccess} bookingEnabled={bookingEnabled} />
         <main className="relative z-10">{children}</main>
-        <Footer />
+        <Footer bookingEnabled={bookingEnabled} />
+        {bookingEnabled && <MobileBookingBar />}
       </body>
     </html>
   );

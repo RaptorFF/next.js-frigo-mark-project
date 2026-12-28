@@ -26,6 +26,12 @@ This project uses [`next/font`](https://nextjs.org/docs/app/building-your-applic
 
 Sajt podrazumevano prati svetlu ili tamnu temu sistema. Izbornik u zaglavlju omogućava ručni izbor, koji se čuva u lokalnom skladištu pregledača i ima prednost nad podešavanjem sistema. Izborom opcije „Sistemska tema“ uklanja se ručni izbor i sajt ponovo prati podešavanje sistema.
 
+## Online zakazivanje
+
+Primeni migraciju `supabase/migrations/20261228210000_online_booking_switch.sql` na Supabase bazu pre objavljivanja ove verzije. Migracija podrazumevano isključuje javno online zakazivanje; administrator ga uključuje i isključuje u admin panelu. Dok je isključeno, javna dugmad i obrazac nisu dostupni, a baza odbija javno kreiranje rezervacija. Telefonske rezervacije koje unosi administrator ostaju dostupne.
+
+Podešavanje se čuva u bazi, pa utiče na sva okruženja koja koriste istu Supabase bazu, uključujući Vercel preview i produkciju. Za nezavisno testiranje koristi posebnu test bazu i testna email podešavanja. Promene u već otvorenim stranicama vide se nakon osvežavanja; pokušaji slanja sa zastarele stranice se i dalje proveravaju na serveru i u bazi.
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:

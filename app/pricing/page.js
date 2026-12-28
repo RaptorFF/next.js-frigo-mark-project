@@ -1,9 +1,11 @@
 import Link from "next/link";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { getOnlineBookingSettings } from "@/lib/booking-settings";
 
 export const dynamic = "force-dynamic";
 
 export default async function PricingPage() {
+  const { enabled: bookingEnabled } = await getOnlineBookingSettings();
   const supabase = await createSupabaseServerClient();
   const { data: categories, error } = await supabase
     .from("service_price_categories")
@@ -103,12 +105,14 @@ export default async function PricingPage() {
             >
               Kontaktirajte nas
             </Link>
-            <Link
-              href="/serviceBooking"
-              className="rounded-lg border-2 border-blue-600 px-8 py-3 text-center font-bold text-blue-600 transition hover:bg-blue-50 dark:hover:bg-slate-800"
-            >
-              Zakažite termin
-            </Link>
+            {bookingEnabled && (
+              <Link
+                href="/serviceBooking"
+                className="rounded-lg border-2 border-blue-600 px-8 py-3 text-center font-bold text-blue-600 transition hover:bg-blue-50 dark:hover:bg-slate-800"
+              >
+                Zakažite termin
+              </Link>
+            )}
           </div>
         </div>
       </section>

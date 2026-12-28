@@ -3,6 +3,8 @@ import { getAdminAccess } from "@/lib/supabase/admin";
 import { redirect } from "next/navigation";
 import AdminCalendar from "./AdminCalendar";
 import AdminSignOutButton from "./_components/AdminSignOutButton";
+import OnlineBookingToggle from "./_components/OnlineBookingToggle";
+import { getOnlineBookingSettings } from "@/lib/booking-settings";
 
 export const dynamic = "force-dynamic"; // uvek svježi podaci
 
@@ -10,7 +12,10 @@ export default async function AdminPage() {
   const { authorized } = await getAdminAccess();
   if (!authorized) redirect("/admin/login");
 
-  const reservations = await getReservations();
+  const [reservations, bookingSettings] = await Promise.all([
+    getReservations(),
+    getOnlineBookingSettings(),
+  ]);
 
   return (
     <main className="theme-admin min-h-screen bg-gray-100 dark:bg-slate-950 pt-24 pb-16 px-4 sm:px-6 lg:px-8">
@@ -41,6 +46,7 @@ export default async function AdminPage() {
           </div>
         </div>
 
+        <OnlineBookingToggle settings={bookingSettings} />
         <AdminCalendar reservations={reservations} />
       </div>
     </main>

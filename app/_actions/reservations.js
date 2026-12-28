@@ -1,6 +1,7 @@
 "use server";
 
 import { sendReservationEmail } from "@/lib/email";
+import { getOnlineBookingSettings } from "@/lib/booking-settings";
 import { getAdminAccess } from "@/lib/supabase/admin";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
@@ -19,6 +20,14 @@ function buildEmailPayload(id, data) {
 }
 
 export async function submitReservation(data) {
+  const settings = await getOnlineBookingSettings();
+  if (!settings.enabled) {
+    return {
+      success: false,
+      error: "Online zakazivanje trenutno nije dostupno. Kontaktirajte nas.",
+    };
+  }
+
   const { serviceType, date, time, name, email, phone, address, notes } = data;
   const normalizedEmail =
     typeof email === "string" && email.trim()
@@ -40,6 +49,12 @@ export async function submitReservation(data) {
   );
 
   if (error) {
+    if (error.code === "P0001" && error.message === "online_booking_disabled") {
+      return {
+        success: false,
+        error: "Online zakazivanje trenutno nije dostupno. Kontaktirajte nas.",
+      };
+    }
     if (error.code === "23P01") {
       return {
         success: false,

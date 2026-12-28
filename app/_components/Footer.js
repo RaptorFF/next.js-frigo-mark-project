@@ -3,7 +3,7 @@ import Image from "next/image";
 import { FaArrowUp, FaFacebook, FaInstagram } from "react-icons/fa";
 import ScrollToTopLink from "./ScrollToTopLink";
 
-export default function Footer() {
+export default function Footer({ bookingEnabled }) {
   const currentYear = new Date().getFullYear();
   const frigoClass =
     "bg-linear-to-b from-sky-300 via-blue-500 to-blue-700 bg-clip-text text-transparent";
@@ -114,6 +114,16 @@ export default function Footer() {
                   Kontakt
                 </Link>
               </li>
+              {bookingEnabled && (
+                <li>
+                  <Link
+                    href="/serviceBooking"
+                    className="hover:text-white transition"
+                  >
+                    Zakažite termin
+                  </Link>
+                </li>
+              )}
               <li>
                 <div className="flex text-2xl pt-1" style={{ gap: "1rem" }}>
                   <Link
