@@ -22,7 +22,7 @@ export default function HeroBackdrop() {
   const videoRef = useRef(null);
   const showVideoRef = useRef(showVideo);
   const pathname = usePathname();
-  const videoSource = `/video/AirFlow1_${theme === "dark" ? "night" : "day"}.mp4`;
+  const videoSource = `/video/AirFlow1_ws_${theme === "dark" ? "night" : "day"}.mp4`;
   const isVideoReady = readyVideoSource === videoSource;
 
   useEffect(() => {
