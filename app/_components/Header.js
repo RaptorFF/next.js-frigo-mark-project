@@ -48,7 +48,9 @@ export default function Header({ adminAccess, bookingEnabled }) {
     bookingEnabled && pathname !== "/serviceBooking" && !pathname.startsWith("/admin");
   const navItemClass = (active, highlighted = false) => `rounded-lg transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400 ${
     highlighted
-      ? "text-cyan-100 hover:bg-white/15 hover:text-white dark:text-sky-300 dark:hover:bg-white/10 dark:hover:text-sky-200"
+      ? shouldUseSolidHeader
+        ? "border border-white/35 text-white hover:border-white/65 hover:bg-white/10 hover:text-white dark:border-sky-300/35 dark:text-sky-300 dark:hover:border-sky-200/50 dark:hover:bg-white/10 dark:hover:text-sky-200"
+        : "border border-blue-300/65 text-blue-300 hover:border-blue-200/80 hover:bg-blue-300/15 hover:text-blue-200 dark:border-sky-300/35 dark:text-sky-300 dark:hover:border-sky-200/50 dark:hover:bg-white/10 dark:hover:text-sky-200"
       : shouldUseSolidHeader
       ? active
         ? "bg-white/20 text-white dark:bg-sky-400/15 dark:text-sky-200"
@@ -56,6 +58,17 @@ export default function Header({ adminAccess, bookingEnabled }) {
       : active
         ? "bg-white/20 text-white"
         : "text-white hover:bg-white/15"
+  } ${
+    isCompact ? "px-2.5 py-1.5 xl:px-2.5" : "px-3 py-2 xl:px-3"
+  }`;
+  const adminNavItemClass = (active) => `rounded-lg border transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-300 ${
+    shouldUseSolidHeader
+      ? active
+        ? "border-sky-100/80 text-white dark:border-sky-300/40 dark:text-sky-200"
+        : "border-sky-200/70 text-white hover:border-white/80 hover:text-sky-100 dark:border-sky-300/20 dark:text-sky-300 dark:hover:text-sky-200"
+      : active
+        ? "border-blue-300/65 text-blue-300 dark:border-sky-300/40 dark:text-sky-300"
+        : "border-blue-300/65 text-blue-300 hover:border-blue-200/80 hover:text-blue-200 dark:border-sky-300/20 dark:text-sky-300 dark:hover:text-sky-200"
   } ${
     isCompact ? "px-2.5 py-1.5 xl:px-2.5" : "px-3 py-2 xl:px-3"
   }`;
@@ -68,6 +81,15 @@ export default function Header({ adminAccess, bookingEnabled }) {
     active
       ? "bg-white/20 text-white dark:bg-sky-400/15 dark:text-sky-200"
       : "text-white hover:bg-white/15 dark:text-slate-200 dark:hover:bg-white/10 dark:hover:text-white"
+  }`;
+  const mobileAdminItemClass = (active) => `block w-full rounded-lg border px-4 py-2 text-left transition-colors focus-visible:outline-2 focus-visible:outline-sky-300 ${
+    shouldUseSolidHeader
+      ? active
+        ? "border-sky-100/80 text-white dark:border-sky-300/40 dark:text-sky-200"
+        : "border-sky-200/70 text-white hover:border-white/80 hover:text-sky-100 dark:border-sky-300/20 dark:text-sky-300 dark:hover:text-sky-200"
+      : active
+        ? "border-blue-300/65 text-blue-300 dark:border-sky-300/40 dark:text-sky-300"
+        : "border-blue-300/65 text-blue-300 hover:border-blue-200/80 hover:text-blue-200 dark:border-sky-300/20 dark:text-sky-300 dark:hover:text-sky-200"
   }`;
 
   useEffect(() => {
@@ -232,7 +254,7 @@ export default function Header({ adminAccess, bookingEnabled }) {
             <Suspense fallback={null}>
               <AdminLink
                 adminAccess={adminAccess}
-                className={navItemClass(pathname.startsWith("/admin"))}
+                className={adminNavItemClass(pathname.startsWith("/admin"))}
                 isActive={pathname.startsWith("/admin")}
               />
             </Suspense>
@@ -385,7 +407,7 @@ export default function Header({ adminAccess, bookingEnabled }) {
             <Suspense fallback={null}>
               <AdminLink
                 adminAccess={adminAccess}
-                className={mobileItemClass(pathname.startsWith("/admin"))}
+                className={mobileAdminItemClass(pathname.startsWith("/admin"))}
                 isActive={pathname.startsWith("/admin")}
                 onClick={() => {
                   setMobileMenuOpen(false);

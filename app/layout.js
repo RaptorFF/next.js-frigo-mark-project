@@ -1,7 +1,7 @@
 import "./_styles/globals.css";
 import "./_styles/theme-pages.css";
 import Header from "./_components/Header";
-import Footer from "./_components/Footer";
+import SiteFooter from "./_components/SiteFooter";
 import ScrollToTop from "./_components/ScrollToTop";
 import ThemeInitializer from "./_components/ThemeInitializer";
 import MobileBookingBar from "./_components/MobileBookingBar";
@@ -26,7 +26,7 @@ export default async function RootLayout({ children }) {
         <ScrollToTop />
         <Header adminAccess={adminAccess} bookingEnabled={bookingEnabled} />
         <main className="relative z-10">{children}</main>
-        <Footer bookingEnabled={bookingEnabled} />
+        <SiteFooter bookingEnabled={bookingEnabled} />
         {bookingEnabled && <MobileBookingBar />}
       </body>
     </html>
