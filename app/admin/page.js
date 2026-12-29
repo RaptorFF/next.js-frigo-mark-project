@@ -18,10 +18,10 @@ export default async function AdminPage() {
   ]);
 
   return (
-    <main className="theme-admin min-h-screen bg-gray-100 dark:bg-slate-950 pt-24 pb-16 px-4 sm:px-6 lg:px-8">
+    <main className="theme-admin min-h-screen bg-gray-100 dark:bg-slate-950 pt-20 pb-16 px-4 sm:pt-24 sm:px-6 lg:px-8">
       <div className="max-w-7xl mx-auto space-y-6">
-        <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
-          <div className="min-w-0">
+        <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 sm:gap-y-4">
+          <div className="col-span-2 row-start-2 min-w-0 sm:col-span-1 sm:col-start-1 sm:row-start-1">
             <h1 className="text-2xl font-bold text-gray-900 dark:text-white sm:text-3xl">
               Pregled Rezervacija
             </h1>
@@ -29,7 +29,10 @@ export default async function AdminPage() {
               Zakazane intervencije — FrigoMark
             </p>
           </div>
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+          <div className="col-span-2 row-start-1 self-start sm:col-span-1 sm:col-start-2">
+            <AdminSignOutButton />
+          </div>
+          <div className="col-span-2 row-start-3 mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 sm:row-start-2 sm:mt-0">
             <a
               href="/admin/pricing"
               className="text-sm text-blue-600 dark:text-sky-300 hover:underline"
@@ -42,7 +45,6 @@ export default async function AdminPage() {
             >
               Uredi katalog proizvoda
             </a>
-            <AdminSignOutButton />
           </div>
         </div>
 

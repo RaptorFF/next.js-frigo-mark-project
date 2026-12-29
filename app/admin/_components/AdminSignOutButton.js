@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { FaSignOutAlt } from "react-icons/fa";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 
 export default function AdminSignOutButton() {
@@ -28,9 +29,12 @@ export default function AdminSignOutButton() {
       <button
         type="button"
         onClick={handleSignOut}
-        className="cursor-pointer text-sm font-semibold text-blue-600 hover:underline"
+        className="inline-flex min-h-11 min-w-11 cursor-pointer items-start justify-center pt-1 text-sm font-semibold text-blue-600 hover:underline dark:text-sky-300 sm:items-center sm:pt-0"
       >
-        Odjava
+        <span className="inline-flex items-center gap-1.5">
+          <FaSignOutAlt aria-hidden="true" />
+          Odjava
+        </span>
       </button>
       {error && (
         <p role="alert" className="mt-1 text-xs text-red-700">
