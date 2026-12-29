@@ -1,7 +1,11 @@
 import Image from "next/image";
+import Link from "next/link";
 import { BLUR_DATA_URL } from "@/app/_data/media";
+import { getOnlineBookingSettings } from "@/lib/booking-settings";
 
-export default function ContactPage() {
+export default async function ContactPage() {
+  const { enabled: bookingEnabled } = await getOnlineBookingSettings();
+
   return (
     <section className="theme-contact relative isolate z-10 w-full overflow-hidden min-h-screen flex flex-col justify-center">
       {/* Pozadina - slika */}
@@ -69,13 +73,30 @@ export default function ContactPage() {
                 </p>
               </div>
 
-              {/* CTA Dugme */}
-              <a
-                href="tel:+381642869648"
-                className="inline-block bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-8 rounded-lg text-center transition duration-300"
+              <div
+                className={
+                  bookingEnabled ? "grid grid-cols-2 gap-3" : "flex"
+                }
               >
-                Pozovi sada
-              </a>
+                <a
+                  href="tel:+381642869648"
+                  className={`inline-flex items-center justify-center rounded-lg bg-blue-600 py-3 text-center font-bold text-white transition duration-300 hover:bg-blue-700 ${
+                    bookingEnabled
+                      ? "w-full min-w-0 whitespace-nowrap px-2 text-sm sm:px-8 sm:text-base"
+                      : "px-8"
+                  }`}
+                >
+                  Pozovi sada
+                </a>
+                {bookingEnabled && (
+                  <Link
+                    href="/serviceBooking"
+                    className="inline-flex w-full min-w-0 items-center justify-center whitespace-nowrap rounded-lg border border-blue-600 px-2 py-3 text-center text-sm font-bold text-blue-700 transition duration-300 hover:bg-blue-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 sm:px-8 sm:text-base"
+                  >
+                    Zakažite termin
+                  </Link>
+                )}
+              </div>
             </article>
 
             {/* Desna kartica - Mapa */}

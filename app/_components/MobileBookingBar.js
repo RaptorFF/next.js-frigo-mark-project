@@ -40,6 +40,7 @@ export default function MobileBookingBar() {
 
   if (
     pathname === "/" ||
+    pathname === "/contact" ||
     pathname === "/serviceBooking" ||
     pathname.startsWith("/admin")
   ) {
