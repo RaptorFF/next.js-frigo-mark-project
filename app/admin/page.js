@@ -23,25 +23,25 @@ export default async function AdminPage() {
         <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 sm:gap-y-4">
           <div className="col-span-2 row-start-2 min-w-0 sm:col-span-1 sm:col-start-1 sm:row-start-1">
             <h1 className="text-2xl font-bold text-gray-900 dark:text-white sm:text-3xl">
-              Pregled Rezervacija
+              Administracija
             </h1>
             <p className="text-gray-500 dark:text-slate-300 mt-1">
-              Zakazane intervencije — FrigoMark
+              Upravljanje cenovnikom, katalogom proizvoda i rezervacijama
             </p>
           </div>
           <div className="col-span-2 row-start-1 self-start sm:col-span-1 sm:col-start-2">
             <AdminSignOutButton />
           </div>
-          <div className="col-span-2 row-start-3 mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 sm:row-start-2 sm:mt-0">
+          <div className="col-span-2 row-start-3 mt-4 flex flex-wrap items-center gap-3 sm:row-start-2 sm:mt-0">
             <a
               href="/admin/pricing"
-              className="text-sm text-blue-600 dark:text-sky-300 hover:underline"
+              className="rounded-md border border-blue-600/40 px-3 py-2 text-sm text-blue-600 transition-colors hover:bg-blue-600/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:border-sky-300/40 dark:text-sky-300 dark:hover:bg-sky-300/10 dark:focus-visible:outline-sky-300"
             >
               Uredi cenovnik
             </a>
             <a
               href="/admin/products"
-              className="text-sm text-blue-600 dark:text-sky-300 hover:underline"
+              className="rounded-md border border-blue-600/40 px-3 py-2 text-sm text-blue-600 transition-colors hover:bg-blue-600/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:border-sky-300/40 dark:text-sky-300 dark:hover:bg-sky-300/10 dark:focus-visible:outline-sky-300"
             >
               Uredi katalog proizvoda
             </a>
