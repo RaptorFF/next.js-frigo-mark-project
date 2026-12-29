@@ -35,13 +35,13 @@ export default async function AdminPage() {
           <div className="col-span-2 row-start-3 mt-4 flex flex-wrap items-center gap-3 sm:row-start-2 sm:mt-0">
             <a
               href="/admin/pricing"
-              className="rounded-md border border-blue-600/40 px-3 py-2 text-sm text-blue-600 transition-colors hover:bg-blue-600/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:border-sky-300/40 dark:text-sky-300 dark:hover:bg-sky-300/10 dark:focus-visible:outline-sky-300"
+              className="rounded-md border border-blue-700/60 px-3 py-2 text-sm font-medium text-blue-800 transition-colors hover:bg-blue-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 dark:border-sky-300/40 dark:text-sky-300 dark:hover:bg-sky-300/10 dark:focus-visible:outline-sky-300"
             >
               Uredi cenovnik
             </a>
             <a
               href="/admin/products"
-              className="rounded-md border border-blue-600/40 px-3 py-2 text-sm text-blue-600 transition-colors hover:bg-blue-600/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:border-sky-300/40 dark:text-sky-300 dark:hover:bg-sky-300/10 dark:focus-visible:outline-sky-300"
+              className="rounded-md border border-blue-700/60 px-3 py-2 text-sm font-medium text-blue-800 transition-colors hover:bg-blue-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 dark:border-sky-300/40 dark:text-sky-300 dark:hover:bg-sky-300/10 dark:focus-visible:outline-sky-300"
             >
               Uredi katalog proizvoda
             </a>
