@@ -106,6 +106,7 @@ export default function AdminCalendar({ reservations: initial }) {
   const [selected, setSelected] = useState(null);
   const [updating, setUpdating] = useState(false);
   const [updateError, setUpdateError] = useState("");
+  const [notificationMessage, setNotificationMessage] = useState(null);
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState("");
   const [realtimeError, setRealtimeError] = useState("");
@@ -449,14 +450,25 @@ export default function AdminCalendar({ reservations: initial }) {
   const handleStatusChange = async (id, status) => {
     setUpdating(true);
     setUpdateError("");
+    setNotificationMessage(null);
     try {
-      await updateReservationStatus(id, status);
+      const result = await updateReservationStatus(id, status);
       availabilitySearchRequest.current += 1;
       setAvailabilitySearch(null);
       setReservations((prev) =>
         prev.map((r) => (r.id === id ? { ...r, status } : r)),
       );
       setSelected((prev) => (prev?.id === id ? { ...prev, status } : prev));
+      if (result.notification) {
+        setNotificationMessage({
+          failed: !result.notification.sent,
+          text: result.notification.sent
+            ? "Potvrda je poslata korisniku putem e-maila."
+            : result.notification.channel === "manual"
+              ? `Status je promenjen. E-mail nije unet — pozovite korisnika na ${selected.phone}.`
+              : `Status je promenjen, ali obaveštenje nije poslato: ${result.notification.error}`,
+        });
+      }
     } catch (error) {
       console.error("Greška pri promeni statusa rezervacije:", error);
       setUpdateError("Status rezervacije nije promenjen. Pokušajte ponovo.");
@@ -978,6 +990,14 @@ export default function AdminCalendar({ reservations: initial }) {
               {updateError && (
                 <p role="alert" className="mb-3 text-sm text-red-700">
                   {updateError}
+                </p>
+              )}
+              {notificationMessage && (
+                <p
+                  role={notificationMessage.failed ? "alert" : "status"}
+                  className={`mb-3 text-sm ${notificationMessage.failed ? "text-amber-700" : "text-green-700"}`}
+                >
+                  {notificationMessage.text}
                 </p>
               )}
               {deleteError && (

@@ -72,3 +72,11 @@ Opcione promenljive:
 
 - `MAIL_FROM` (ako nije postavljen, koristi se `SMTP_USER`)
 - `RESERVATIONS_EMAIL_ONLY` (`true` za slanje samo email-a, bez baze)
+
+## Obaveštenje korisniku o potvrdi rezervacije
+
+Kada administrator promeni status rezervacije u „Potvrđeno“, korisniku se šalje
+potvrda e-mailom ako je uneo adresu. Ako e-mail nije unet, status se sačuva i
+administrator dobija podsetnik da korisnika pozove telefonom. Neuspešno slanje
+e-maila ne poništava promenu statusa; administratoru se prikazuje upozorenje.
+Za slanje e-maila koriste se postojeća SMTP podešavanja.

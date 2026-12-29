@@ -1,6 +1,9 @@
 "use server";
 
-import { sendReservationEmail } from "@/lib/email";
+import {
+  sendReservationEmail,
+  sendReservationStatusEmail,
+} from "@/lib/email";
 import { getOnlineBookingSettings } from "@/lib/booking-settings";
 import { getAdminAccess } from "@/lib/supabase/admin";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -342,6 +345,10 @@ export async function getReservations() {
 }
 
 export async function updateReservationStatus(id, status) {
+  if (!Number.isSafeInteger(id) || id < 1) {
+    throw new Error("Izabrana rezervacija nije ispravna.");
+  }
+
   if (!["pending", "confirmed", "completed", "cancelled"].includes(status)) {
     throw new Error("Neispravan status rezervacije.");
   }
@@ -351,10 +358,28 @@ export async function updateReservationStatus(id, status) {
     throw new Error("Prijavite se kao admin da biste menjali rezervacije.");
   }
 
+  const { data: reservation, error: reservationError } = await supabase
+    .from("reservations")
+    .select("id,status,name,email,phone,starts_at,service_name")
+    .eq("id", id)
+    .maybeSingle();
+
+  if (reservationError || !reservation) {
+    if (reservationError) {
+      console.error("Greška pri učitavanju rezervacije za promenu statusa:", reservationError);
+    }
+    throw new Error("Rezervaciju nije moguće pronaći.");
+  }
+
+  if (reservation.status === status) {
+    return { success: true, notification: null };
+  }
+
   const { data, error } = await supabase
     .from("reservations")
     .update({ status })
     .eq("id", id)
+    .eq("status", reservation.status)
     .select("id")
     .maybeSingle();
 
@@ -362,10 +387,44 @@ export async function updateReservationStatus(id, status) {
     if (error) {
       console.error("Greška pri izmeni statusa rezervacije:", error);
     }
-    throw new Error("Rezervaciju nije moguće izmeniti.");
+    throw new Error(
+      error
+        ? "Rezervaciju nije moguće izmeniti."
+        : "Status rezervacije je u međuvremenu promenjen. Osvežite stranicu.",
+    );
   }
 
-  return { success: true };
+  if (status !== "confirmed") {
+    return { success: true, notification: null };
+  }
+
+  if (!reservation.email?.trim()) {
+    return {
+      success: true,
+      notification: { sent: false, channel: "manual" },
+    };
+  }
+
+  try {
+    await sendReservationStatusEmail({
+      id: reservation.id,
+      name: reservation.name,
+      email: reservation.email,
+      serviceName: reservation.service_name,
+      startsAt: reservation.starts_at,
+    });
+    return { success: true, notification: { sent: true, channel: "email" } };
+  } catch (notificationError) {
+    console.error("Greška pri slanju potvrde rezervacije e-mailom:", notificationError);
+    return {
+      success: true,
+      notification: {
+        sent: false,
+        channel: "email",
+        error: "E-mail nije poslat. Proverite SMTP podešavanja.",
+      },
+    };
+  }
 }
 
 export async function deleteCancelledReservation(id) {
