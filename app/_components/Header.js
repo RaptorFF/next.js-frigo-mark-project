@@ -65,10 +65,10 @@ export default function Header({ adminAccess, bookingEnabled }) {
     shouldUseSolidHeader
       ? active
         ? "border-sky-100/80 text-white dark:border-sky-300/40 dark:text-sky-200"
-        : "border-sky-200/70 text-white hover:border-white/80 hover:text-sky-100 dark:border-sky-300/20 dark:text-sky-300 dark:hover:text-sky-200"
+        : "border-sky-200/70 text-white hover:border-white/80 hover:text-sky-100 dark:border-sky-300/35 dark:text-sky-300 dark:hover:border-sky-200/50 dark:hover:text-sky-200"
       : active
         ? "border-blue-300/65 text-blue-300 dark:border-sky-300/40 dark:text-sky-300"
-        : "border-blue-300/65 text-blue-300 hover:border-blue-200/80 hover:text-blue-200 dark:border-sky-300/20 dark:text-sky-300 dark:hover:text-sky-200"
+        : "border-blue-300/65 text-blue-300 hover:border-blue-200/80 hover:text-blue-200 dark:border-sky-300/35 dark:text-sky-300 dark:hover:border-sky-200/50 dark:hover:text-sky-200"
   } ${
     isCompact ? "px-2.5 py-1.5 xl:px-2.5" : "px-3 py-2 xl:px-3"
   }`;
@@ -86,10 +86,10 @@ export default function Header({ adminAccess, bookingEnabled }) {
     shouldUseSolidHeader
       ? active
         ? "border-sky-100/80 text-white dark:border-sky-300/40 dark:text-sky-200"
-        : "border-sky-200/70 text-white hover:border-white/80 hover:text-sky-100 dark:border-sky-300/20 dark:text-sky-300 dark:hover:text-sky-200"
+        : "border-sky-200/70 text-white hover:border-white/80 hover:text-sky-100 dark:border-sky-300/35 dark:text-sky-300 dark:hover:border-sky-200/50 dark:hover:text-sky-200"
       : active
         ? "border-blue-300/65 text-blue-300 dark:border-sky-300/40 dark:text-sky-300"
-        : "border-blue-300/65 text-blue-300 hover:border-blue-200/80 hover:text-blue-200 dark:border-sky-300/20 dark:text-sky-300 dark:hover:text-sky-200"
+        : "border-blue-300/65 text-blue-300 hover:border-blue-200/80 hover:text-blue-200 dark:border-sky-300/35 dark:text-sky-300 dark:hover:border-sky-200/50 dark:hover:text-sky-200"
   }`;
 
   useEffect(() => {

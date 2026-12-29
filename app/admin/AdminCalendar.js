@@ -37,8 +37,6 @@ const SERVICE_LABELS = {
   maintenance: "Održavanje HVAC",
   repair: "Popravka aparata",
   heatPump: "Toplotna pumpa",
-  cleaning: "Čišćenje kanala",
-  thermostat: "Termostat",
   emergency: "Hitna intervencija",
 };
 
@@ -47,8 +45,6 @@ const SERVICE_COLORS = {
   maintenance: "#16a34a",
   repair: "#ea580c",
   heatPump: "#7c3aed",
-  cleaning: "#0891b2",
-  thermostat: "#0d9488",
   emergency: "#dc2626",
 };
 

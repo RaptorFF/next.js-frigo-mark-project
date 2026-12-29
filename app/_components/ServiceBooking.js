@@ -27,8 +27,6 @@ const SERVICE_LABELS = {
   maintenance: "Održavanje HVAC sistema",
   repair: "Popravka električnih aparata",
   heatPump: "Instalacija i servis toplotnih pumpi",
-  cleaning: "Čišćenje kanala",
-  thermostat: "Instalacija termostata",
   emergency: "Hitna usluga",
 };
 
@@ -361,8 +359,6 @@ export default function ServiceBooking() {
                 <option value="heatPump">
                   Instalacija i servis toplotnih pumpi
                 </option>
-                <option value="cleaning">Čišćenje kanala</option>
-                <option value="thermostat">Instalacija termostata</option>
                 <option value="emergency">Hitna usluga</option>
               </select>
               {bookingData.serviceType && (

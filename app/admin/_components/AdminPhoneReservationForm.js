@@ -24,8 +24,6 @@ const SERVICE_LABELS = {
   maintenance: "Održavanje HVAC sistema",
   repair: "Popravka električnih aparata",
   heatPump: "Instalacija i servis toplotnih pumpi",
-  cleaning: "Čišćenje kanala",
-  thermostat: "Instalacija termostata",
   emergency: "Hitna usluga",
 };
 
@@ -311,11 +309,12 @@ export default function AdminPhoneReservationForm({
               className="w-full rounded-lg border border-gray-300 px-4 py-3 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100"
             >
               <option value="">Izaberite uslugu</option>
-              {Object.entries(SERVICE_LABELS).map(([key, label]) => (
-                <option key={key} value={key}>
-                  {label}
-                </option>
-              ))}
+              {Object.entries(SERVICE_LABELS)
+                .map(([key, label]) => (
+                  <option key={key} value={key}>
+                    {label}
+                  </option>
+                ))}
             </select>
           </label>
           <div className="flex flex-col gap-3 text-sm font-semibold text-gray-700 dark:text-slate-200">
