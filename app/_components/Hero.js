@@ -26,7 +26,7 @@ export default function Hero({ bookingEnabled }) {
         />
         <HeroBackdrop />
         <div className="hero-content relative z-10 flex min-h-svh md:min-h-screen flex-col items-start justify-center pt-40 pb-8 md:py-0 text-left w-full max-w-3xl pl-4 md:pl-12 pr-4 md:translate-y-24">
-          <h1 className="hero-title text-[2.25rem] md:text-[clamp(3rem,5vw,3.75rem)] font-bold text-white leading-tight tracking-tight mb-6 fade-in-up [animation-delay:100ms] [animation-fill-mode:both]">
+          <h1 className="hero-title text-[clamp(2rem,5vw,3.75rem)] font-bold text-white leading-tight tracking-tight mb-6 fade-in-up [animation-delay:100ms] [animation-fill-mode:both]">
             Budi cool sa{" "}
             <span className="hero-brand block text-[0.9em]">
               <span className={frigoClass}>FRIGO</span>
