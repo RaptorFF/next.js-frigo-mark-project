@@ -19,7 +19,7 @@ export default function Hero({ bookingEnabled }) {
 
   return (
     <>
-      <section ref={heroRef} className="hero relative isolate z-10 w-full min-h-svh md:min-h-screen overflow-hidden bg-transparent">
+      <section ref={heroRef} className="hero relative isolate z-10 w-full min-h-lvh md:min-h-screen overflow-hidden bg-transparent">
         <div
           aria-hidden="true"
           className="hero-image pointer-events-none absolute inset-0 bg-[url('/images/Livingroom1_mobile_day.webp')] bg-cover bg-center landscape:bg-top dark:bg-[url('/images/Livingroom1_mobile_night.webp')] md:hidden"
