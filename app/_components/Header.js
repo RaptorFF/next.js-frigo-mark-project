@@ -24,6 +24,16 @@ function AdminLink({ adminAccess, className, isActive, onClick }) {
   );
 }
 
+function BookingCTA({ bookingEnabled, className }) {
+  if (!use(bookingEnabled)) return null;
+
+  return (
+    <Link href="/serviceBooking" className={className}>
+      Zakažite termin
+    </Link>
+  );
+}
+
 export default function Header({ adminAccess, bookingEnabled }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isTop, setIsTop] = useState(true);
@@ -45,7 +55,7 @@ export default function Header({ adminAccess, bookingEnabled }) {
     : "bg-linear-to-b from-slate-100 via-slate-300 to-slate-500 bg-clip-text text-transparent";
   const isServicePage = ["/installation", "/maintenance", "/servicing", "/heatingPump"].includes(pathname);
   const showBookingCTA =
-    bookingEnabled && pathname !== "/serviceBooking" && !pathname.startsWith("/admin");
+    pathname !== "/serviceBooking" && !pathname.startsWith("/admin");
   const navItemClass = (active, highlighted = false) => `rounded-lg transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400 ${
     highlighted
       ? shouldUseSolidHeader
@@ -247,9 +257,12 @@ export default function Header({ adminAccess, bookingEnabled }) {
               Kontakt
             </Link>
             {showBookingCTA && (
-              <Link href="/serviceBooking" className={navItemClass(false, true)}>
-                Zakažite termin
-              </Link>
+              <Suspense fallback={null}>
+                <BookingCTA
+                  bookingEnabled={bookingEnabled}
+                  className={navItemClass(false, true)}
+                />
+              </Suspense>
             )}
             <Suspense fallback={null}>
               <AdminLink

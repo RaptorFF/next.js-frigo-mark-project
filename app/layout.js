@@ -1,5 +1,6 @@
 import "./_styles/globals.css";
 import "./_styles/theme-pages.css";
+import { Suspense } from "react";
 import Header from "./_components/Header";
 import SiteFooter from "./_components/SiteFooter";
 import ScrollToTop from "./_components/ScrollToTop";
@@ -16,7 +17,9 @@ export const metadata = {
 
 export default async function RootLayout({ children }) {
   const adminAccess = getAdminAccess().then(({ authorized }) => authorized);
-  const { enabled: bookingEnabled } = await getOnlineBookingSettings();
+  const bookingEnabled = getOnlineBookingSettings().then(
+    ({ enabled }) => enabled,
+  );
 
   return (
     <html lang="sr-Latn" data-scroll-behavior="smooth" suppressHydrationWarning>
@@ -27,7 +30,9 @@ export default async function RootLayout({ children }) {
         <Header adminAccess={adminAccess} bookingEnabled={bookingEnabled} />
         <main className="relative z-10">{children}</main>
         <SiteFooter bookingEnabled={bookingEnabled} />
-        {bookingEnabled && <MobileBookingBar />}
+        <Suspense fallback={null}>
+          <MobileBookingBar bookingEnabled={bookingEnabled} />
+        </Suspense>
       </body>
     </html>
   );

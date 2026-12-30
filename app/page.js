@@ -8,8 +8,10 @@ import WhyUs from "./_components/WhyUs";
 import ProductOfferFallback from "./_components/ProductOfferFallback";
 import { getOnlineBookingSettings } from "@/lib/booking-settings";
 
-export default async function Home() {
-  const { enabled: bookingEnabled } = await getOnlineBookingSettings();
+export default function Home() {
+  const bookingEnabled = getOnlineBookingSettings().then(
+    ({ enabled }) => enabled,
+  );
   return (
     <>
       <Hero bookingEnabled={bookingEnabled} />

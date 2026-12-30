@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { use, useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 
@@ -35,8 +35,9 @@ function BookingButton() {
   );
 }
 
-export default function MobileBookingBar() {
+export default function MobileBookingBar({ bookingEnabled }) {
   const pathname = usePathname();
+  const isBookingEnabled = use(bookingEnabled);
 
   if (
     pathname === "/" ||
@@ -47,5 +48,5 @@ export default function MobileBookingBar() {
     return null;
   }
 
-  return <BookingButton />;
+  return isBookingEnabled ? <BookingButton /> : null;
 }

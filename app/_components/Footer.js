@@ -1,7 +1,20 @@
 import Link from "next/link";
 import Image from "next/image";
+import { Suspense, use } from "react";
 import { FaArrowUp, FaFacebook, FaInstagram } from "react-icons/fa";
 import ScrollToTopLink from "./ScrollToTopLink";
+
+function BookingFooterLink({ bookingEnabled }) {
+  if (!use(bookingEnabled)) return null;
+
+  return (
+    <li>
+      <Link href="/serviceBooking" className="hover:text-white transition">
+        Zakažite termin
+      </Link>
+    </li>
+  );
+}
 
 export default function Footer({ bookingEnabled }) {
   const currentYear = new Date().getFullYear();
@@ -114,16 +127,9 @@ export default function Footer({ bookingEnabled }) {
                   Kontakt
                 </Link>
               </li>
-              {bookingEnabled && (
-                <li>
-                  <Link
-                    href="/serviceBooking"
-                    className="hover:text-white transition"
-                  >
-                    Zakažite termin
-                  </Link>
-                </li>
-              )}
+              <Suspense fallback={null}>
+                <BookingFooterLink bookingEnabled={bookingEnabled} />
+              </Suspense>
               <li>
                 <div className="flex text-2xl pt-1" style={{ gap: "1rem" }}>
                   <Link

@@ -2,13 +2,30 @@
 
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { useRef } from "react";
+import { Suspense, use, useRef } from "react";
 import { HomeBookingBar } from "./MobileBookingBar";
 
 // Dynamically import HeroBackdrop with SSR disabled to prevent hydration issues
 const HeroBackdrop = dynamic(() => import("./HeroBackdrop"), {
   ssr: false,
 });
+
+function BookingHeroLink({ bookingEnabled }) {
+  if (!use(bookingEnabled)) return null;
+
+  return (
+    <Link
+      href="/serviceBooking"
+      className="hero-link inline-flex items-center justify-center border-2 border-sky-300 bg-slate-950/75 text-sky-100 px-8 py-3 sm:px-10 sm:py-4 rounded-lg font-bold hover:bg-sky-200 hover:text-slate-950 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-300"
+    >
+      Zakažite termin
+    </Link>
+  );
+}
+
+function BookingHomeBar({ bookingEnabled, heroRef }) {
+  return use(bookingEnabled) ? <HomeBookingBar heroRef={heroRef} /> : null;
+}
 
 export default function Hero({ bookingEnabled }) {
   const heroRef = useRef(null);
@@ -44,18 +61,15 @@ export default function Hero({ bookingEnabled }) {
             >
               Saznaj više
             </Link>
-            {bookingEnabled && (
-              <Link
-                href="/serviceBooking"
-                className="hero-link inline-flex items-center justify-center border-2 border-sky-300 bg-slate-950/75 text-sky-100 px-8 py-3 sm:px-10 sm:py-4 rounded-lg font-bold hover:bg-sky-200 hover:text-slate-950 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-300"
-              >
-                Zakažite termin
-              </Link>
-            )}
+            <Suspense fallback={null}>
+              <BookingHeroLink bookingEnabled={bookingEnabled} />
+            </Suspense>
           </div>
         </div>
       </section>
-      {bookingEnabled && <HomeBookingBar heroRef={heroRef} />}
+      <Suspense fallback={null}>
+        <BookingHomeBar bookingEnabled={bookingEnabled} heroRef={heroRef} />
+      </Suspense>
     </>
   );
 }
