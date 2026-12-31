@@ -41,6 +41,7 @@ export default function Testimonials() {
             {marqueeTestimonials.map((testimonial, idx) => (
               <article
                 key={`${testimonial.id}-${idx}`}
+                aria-hidden={idx >= testimonials.length}
                 className="bg-white dark:bg-slate-900/95 rounded-xl shadow-xl p-5 sm:p-6 border border-blue-100 dark:border-blue-200/15 w-[min(19rem,calc(100vw-2rem))] sm:w-88 md:w-[24rem] shrink-0 hover:shadow-blue-950/50 transition-shadow"
               >
                 <div className="flex text-yellow-400 mb-4">

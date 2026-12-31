@@ -46,6 +46,7 @@ export default function Brendovi() {
             {marqueeBrands.map((brand, idx) => (
               <div
                 key={brand.name + idx}
+                aria-hidden={idx >= brands.length}
                 className="flex items-center justify-center bg-white rounded-lg shadow-md px-6 py-3 min-w-30 h-20 mx-2"
               >
                 <Image
